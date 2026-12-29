@@ -33,6 +33,9 @@ function fmt(id, amount, lang, shop) {
 // Danish search word for the offers page. Most names work once the small print is cut off.
 const SEARCH = { selleri: 'bladselleri', svampe: 'champignon', pancetta: 'bacon', laar: 'kyllingelår', peberfrugt: 'peberfrugt', persille: 'persille', smaapasta: 'pasta', orzo: 'orzo', pastaeg: 'pasteuriserede æg', boenner: 'hvide bønner', soltomat: 'soltørrede tomater', broed: 'ciabatta', kaffe: 'kaffe', oregano: 'oregano' };
 const searchWord = i => ['salt', 'peber'].includes(i) ? '' : SEARCH[i] || ING[i][2].split(/,| eller | \(/)[0].toLowerCase();
+// Chain ids as they appear in eTilbudsavis' own filter links.
+const STORES = [['Netto', '9ba51'], ['REMA 1000', '11deC'], ['365discount', 'DWZE1w'], ['Kvickly', 'c1edq']];
+const storeIds = off => STORES.filter(s => !off.includes(s[0])).map(s => s[1]).join(','); // empty = every store
 // Dishes that reuse the most fresh things already in the plan, so half a pack does not go to waste.
 function matches(plan) {
   const have = needs(plan), fresh = i => ['groent', 'koed', 'koel'].includes(ING[i][0]) && !['hvidloeg', 'loeg', 'parmesan', 'smoer'].includes(i);
@@ -40,4 +43,4 @@ function matches(plan) {
     .map(r => ({ r, shared: Object.keys(r.ing).filter(i => i in have && fresh(i)) }))
     .filter(x => x.shared.length).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3);
 }
-if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, FILTERS };
+if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, STORES, storeIds, FILTERS };

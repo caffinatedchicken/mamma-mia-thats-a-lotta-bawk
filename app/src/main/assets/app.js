@@ -1,7 +1,7 @@
 // Screens. Window.Bawk is the Android bridge; in a browser we fall back to localStorage.
 const B = window.Bawk;
 const load = () => { try { return JSON.parse((B ? B.load() : localStorage.getItem('lottabawk')) || '{}') || {}; } catch (e) { return {}; } };
-const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], grog: true, voice: false }, load());
+const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], offStores: [], grog: true, voice: false }, load());
 const save = () => { const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
 
 const T = {
@@ -19,6 +19,7 @@ const T = {
   reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
   own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
   offer: ['Se tilbud på', 'See offers on'],
+  stores: ['🏷️ Se tilbud i', '🏷️ See offers in'], anyStore: ['Ingen valgt: så viser vi alle butikker.', 'None chosen: all stores are shown.'],
   share: ['Send listen', 'Send the list'], wipe: ['Ryd listen og planen', 'Clear the list and plan'], sure: ['Sikker? Tryk igen for at rydde alt', 'Sure? Tap again to clear everything'],
 };
 const L = () => S.lang === 'da' ? 0 : 1;
@@ -77,6 +78,7 @@ const V = {
       ${secs.slice(0, 4).join('')}${own}
       <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
       ${secs[4]}
+      ${any ? `<h2>${t('stores')}</h2><div class="chips">${STORES.map(([n]) => `<button data-do="store" data-v="${n}" aria-pressed="${!S.offStores.includes(n)}">${n}</button>`).join('')}</div>${storeIds(S.offStores) ? '' : `<p class="dim small">${t('anyStore')}</p>`}${grog(STORE_TALK[L()])}` : ''}
       ${any ? `<button class="big alt" data-do="share">${t('share')}</button><button class="big alt" style="color:var(--tom)" data-do="wipe">${t(wipe ? 'sure' : 'wipe')}</button>` : ''}`;
   },
 };
@@ -130,7 +132,12 @@ const DO = {
   own(v) { S.extra[v].done = !S.extra[v].done; },
   grog() { S.grog = !S.grog; }, voice() { S.voice = !S.voice; }, again() { said = ''; },
   share() { const s = listText(); if (B) B.share(s); else if (navigator.share) navigator.share({ text: s }).catch(() => {}); },
-  offer(v) { if (B) B.offers(v); else window.open('https://etilbudsavis.dk/soeg/' + encodeURIComponent(v), '_blank', 'noopener'); },
+  store(v) { S.offStores = S.offStores.includes(v) ? S.offStores.filter(n => n !== v) : S.offStores.concat(v); },
+  offer(v) {
+    const ids = storeIds(S.offStores);
+    if (B) B.offers(v, ids);
+    else window.open('https://etilbudsavis.dk/soeg/' + encodeURIComponent(v) + (ids ? '?businessIds=' + encodeURIComponent(JSON.stringify(ids.split(','))) : ''), '_blank', 'noopener');
+  },
   wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; wipe = false; return 1; } wipe = true; },
 };
 document.addEventListener('click', e => {

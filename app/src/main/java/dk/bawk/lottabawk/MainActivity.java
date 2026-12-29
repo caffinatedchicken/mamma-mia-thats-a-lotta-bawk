@@ -130,8 +130,9 @@ public class MainActivity extends Activity {
             });
         }
         /** The app stays offline: the phone's own browser looks up this one word. */
-        @JavascriptInterface public void offers(String word) {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://etilbudsavis.dk/soeg/" + Uri.encode(word)));
+        @JavascriptInterface public void offers(String word, String stores) {
+            String filter = stores.isEmpty() ? "" : "?businessIds=" + Uri.encode("[\"" + stores.replace(",", "\",\"") + "\"]");
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://etilbudsavis.dk/soeg/" + Uri.encode(word) + filter));
             runOnUiThread(() -> {
                 try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, R.string.no_browser, Toast.LENGTH_LONG).show(); }
             });
