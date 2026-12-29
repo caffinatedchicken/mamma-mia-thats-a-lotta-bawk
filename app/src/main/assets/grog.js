@@ -1,6 +1,17 @@
 // Grog, kitchen bodybuilder. His twin Throg and Evil Grog (vegetarian, never trains legs) drop by.
 // House rule: Grog may comment on a step but never change it. Real times, temperatures and amounts are always read out as written.
 const GROG = {
+  pomodoro: ['Tomat sprække på pande. Grog kende det. Det ske også med trøje.', 'Tomato burst in pan. Grog know this. Also happen with shirt.'],
+  purgatorio: ['Æg brænde i ild for sine synder. Hvad æg GØRE?', 'Egg burn in fire for its sins. What did egg DO?'],
+  puttanesca: ['Grog spørge, hvad navn betyde. Alle kigge ned i gulv.', 'Grog ask what name mean. Everybody look at floor.'],
+  gricia: ['Bacon, ost, pasta. Ingen grønt. Onde Grog have forladt chatten.', 'Bacon, cheese, pasta. No green. Evil Grog has left the chat.'],
+  mollica: ['Brød OVEN PÅ pasta. Hvem være denne professor?', 'Bread ON TOP of pasta. Who is this professor?'],
+  ceci: ['Kikært lille rund muskel. Grog give den navn. Den hedde Ceci.', 'Chickpea is small round muscle. Grog give it name. Its name is Ceci.'],
+  patate: ['Pasta OG kartoffel. Grog ringe til mor og sige tak.', 'Pasta AND potato. Grog call mother and say thank you.'],
+  pappa: ['Suppe man kan tygge. Grog og Throg endelig enige om noget.', 'Soup you can chew. Grog and Throg finally agree on something.'],
+  norma: ['Grog vente på Norma hele aften. Norma være aubergine. Det gå fint alligevel.', 'Grog wait for Norma all evening. Norma is aubergine. It go fine anyway.'],
+  frittata: ['Æg fladt som plade. Grog løfte den. For let. Grog spise den.', 'Egg flat like plate. Grog lift it. Too light. Grog eat it.'],
+  tagliata: ['BØF. Endelig. Grog have ventet hele app. Hvem lægge salat under?', 'STEAK. Finally. Grog wait whole app. Who put salad under it?'],
   aglio: ['Grog læse navn tre gange. Grog stadig ikke vide, hvem Aglio er. Men Olio lyde stærk.', 'Grog read name three times. Grog still not know who Aglio is. But Olio sound strong.'],
   cacio: ['Kun tre ting i mad. Grog kan tælle til tre! Bedste ret i verden.', 'Only three things in food. Grog can count to three! Best dish in world.'],
   carbonara: ['Bacon OG æg. Italien opfinde morgenmad til aften. Grog græde lidt.', 'Bacon AND egg. Italy invent breakfast for evening. Grog cry a little.'],
@@ -21,6 +32,13 @@ const GROG = {
 };
 // Matched against the Danish step text; the first unused hit wins.
 const REACT = [
+  [/sprækker/, ['Pop! Tomat give op. Grog sige: godt kæmpet.', 'Pop! Tomato give up. Grog say: good fight.']],
+  [/bøffen hvile/, ['Bøf hvile efter træning. Bøf klogere end Throg.', 'Steak rest after workout. Steak smarter than Throg.']],
+  [/ansjos/, ['Lille fisk smelte væk. Grog ikke stille flere spørgsmål.', 'Little fish melt away. Grog not ask more questions.']],
+  [/brød til grove|gammelt brød/, ['Brød hårdt som håndvægt. Grog have brugt det forkert.', 'Bread hard like dumbbell. Grog been using it wrong.']],
+  [/tomatpuré/, ['Throg komme med ketchup. Grog tage flaske. Ikke i dag, Throg.', 'Throg bring ketchup. Grog take bottle. Not today, Throg.']],
+  [/kartofler/, ['Kartoffel være jordens biceps.', 'Potato is biceps of the earth.']],
+  [/[Mm]os /, ['MOSE! Endelig noget, Grog have uddannelse i.', 'SMASH! Finally something Grog has education in.']],
   [/Vask hænder/, ['Grog vaske også albuer. Man aldrig vide.', 'Grog also wash elbows. You never know.']],
   [/75 grader/, ['Stort tal, men VIGTIGT tal. Kylling skal være helt færdig. Grog ikke lave sjov her.', 'Big number, but IMPORTANT number. Chicken must be all done. Grog not joke here.']],
   [/glohedt|lava/, ['Grog røre ved den. Grog fortryde. Ikke gør som Grog.', 'Grog touch it. Grog regret. Not do like Grog.']],

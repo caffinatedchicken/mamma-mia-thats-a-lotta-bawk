@@ -1,12 +1,13 @@
 // Screens. Window.Bawk is the Android bridge; in a browser we fall back to localStorage.
 const B = window.Bawk;
 const load = () => { try { return JSON.parse((B ? B.load() : localStorage.getItem('lottabawk')) || '{}') || {}; } catch (e) { return {}; } };
-const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], offStores: [], grog: true, voice: false }, load());
+const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], offStores: [], grog: true, voice: false, oko: false }, load());
 const save = () => { const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
 
 const T = {
   dishes: ['Retter', 'Dishes'], plan: ['Plan', 'Plan'], shop: ['Indkøb', 'Shopping'],
   k: ['Klassisk', 'Classic'], n: ['Nyere', 'Newer'], back: ['🪑 Rygdag', '🪑 Back day'], rain: ['🌧️ Møgvejr', '🌧️ Foul weather'], fast: ['⚡ Højst 30 min', '⚡ 30 min or less'], veg: ['🥬 Uden kød', '🥬 No meat'],
+  cheap: ['💰 Billig', '💰 Cheap'], rare: ['🗝️ Mindre kendt', '🗝️ Lesser known'], oko: ['🌱 Søg efter øko', '🌱 Search for organic'],
   pick: ['🐔 Lad hønen bestemme', '🐔 Let the hen decide'], none: ['Hønen fandt ingen retter. Fjern et filter.', 'The hen found nothing. Remove a filter.'],
   stand: ['på benene', 'on your feet'], total: ['i alt', 'in total'], freeze: ['❄️ Kan fryses', '❄️ Freezes well'],
   portion: ['portion', 'portion'], portions: ['portioner', 'portions'], add: ['Læg i planen', 'Add to plan'], inplan: ['✓ I planen. Fjern', '✓ In the plan. Remove'],
@@ -41,7 +42,7 @@ const tag = w => w ? `<button class="tag" data-do="offer" data-v="${esc(w)}" ari
 const V = {
   dishes() {
     const list = filterRecipes(filters);
-    return `<div class="chips">${['k', 'n', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
+    return `<div class="chips">${['k', 'n', 'rare', 'cheap', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
       ${list.length ? `<button class="big alt" data-do="pick">${t('pick')}</button>` + list.map(r => card(r)).join('') : `<p>${t('none')}</p>`}`;
   },
   recipe() {
@@ -78,7 +79,7 @@ const V = {
       ${secs.slice(0, 4).join('')}${own}
       <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
       ${secs[4]}
-      ${any ? `<h2>${t('stores')}</h2><div class="chips">${STORES.map(([n]) => `<button data-do="store" data-v="${n}" aria-pressed="${!S.offStores.includes(n)}">${n}</button>`).join('')}</div>${storeIds(S.offStores) ? '' : `<p class="dim small">${t('anyStore')}</p>`}${grog(STORE_TALK[L()])}` : ''}
+      ${any ? `<h2>${t('stores')}</h2><div class="chips">${STORES.map(([n]) => `<button data-do="store" data-v="${n}" aria-pressed="${!S.offStores.includes(n)}">${n}</button>`).join('')}<button data-do="oko" aria-pressed="${S.oko}">${t('oko')}</button></div>${storeIds(S.offStores) ? '' : `<p class="dim small">${t('anyStore')}</p>`}${grog(STORE_TALK[L()])}` : ''}
       ${any ? `<button class="big alt" data-do="share">${t('share')}</button><button class="big alt" style="color:var(--tom)" data-do="wipe">${t(wipe ? 'sure' : 'wipe')}</button>` : ''}`;
   },
 };
@@ -133,7 +134,9 @@ const DO = {
   grog() { S.grog = !S.grog; }, voice() { S.voice = !S.voice; }, again() { said = ''; },
   share() { const s = listText(); if (B) B.share(s); else if (navigator.share) navigator.share({ text: s }).catch(() => {}); },
   store(v) { S.offStores = S.offStores.includes(v) ? S.offStores.filter(n => n !== v) : S.offStores.concat(v); },
+  oko() { S.oko = !S.oko; },
   offer(v) {
+    if (S.oko && !/øko/i.test(v)) v = 'øko ' + v;
     const ids = storeIds(S.offStores);
     if (B) B.offers(v, ids);
     else window.open('https://etilbudsavis.dk/soeg/' + encodeURIComponent(v) + (ids ? '?businessIds=' + encodeURIComponent(JSON.stringify(ids.split(','))) : ''), '_blank', 'noopener');

@@ -3,12 +3,12 @@
 Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk og engelsk, uden konto, reklamer og internet.
 *Italian recipes and a pocket shopping list for Android. Danish and English. No account, no ads, no internet.*
 
-- **17 retter:** 11 klassikere og 6 nyere, med trin i stort format, ét ad gangen.
+- **28 retter:** 22 klassikere, både kendte og mindre kendte, og 6 nyere, med trin i stort format, ét ad gangen.
 - **Plan og indkøb:** vælg retter og portioner, så lægger appen varerne sammen og sorterer dem efter afdeling i butikken. Det, du nok har i skabet, står for sig.
-- **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød.
+- **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød, 💰 Billig, 🗝️ Mindre kendt.
 - **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
 - **Grog i køkkenet:** Grog kommenterer hvert trin og kan læse op med telefonens egen offline-stemme. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
-- **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
+- **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). 🌱 søger efter øko. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.
 - **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
 
