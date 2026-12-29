@@ -2,4 +2,7 @@
     <shortcut android:shortcutId="shop" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shop">
         <intent android:action="dk.bawk.lottabawk.SHOP" android:targetPackage="dk.bawk.lottabawk" android:targetClass="dk.bawk.lottabawk.MainActivity" />
     </shortcut>
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/add">
+        <intent android:action="dk.bawk.lottabawk.ADD" android:targetPackage="dk.bawk.lottabawk" android:targetClass="dk.bawk.lottabawk.MainActivity" />
+    </shortcut>
 </shortcuts>

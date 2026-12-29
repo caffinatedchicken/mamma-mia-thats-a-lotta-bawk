@@ -48,4 +48,19 @@ function matches(plan) {
     .map(r => ({ r, shared: Object.keys(r.ing).filter(i => i in have && fresh(i)) }))
     .filter(x => x.shared.length).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3);
 }
-if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, STORES, storeIds, cheeseJobs, FILTERS };
+// "The Don plans the week": cheap dishes that share fresh ingredients, until there is food for about seven days.
+function weekPlan(plan, rnd = Math.random) {
+  const out = { ...plan }, total = () => Object.values(out).reduce((a, b) => a + b, 0);
+  const fresh = i => ['groent', 'koed', 'koel'].includes(ING[i][0]);
+  while (total() < 7) {
+    const have = needs(out), pool = RECIPES.filter(r => r.cheap && !(r.id in out));
+    if (!pool.length) break;
+    const score = r => Object.keys(r.ing).filter(i => fresh(i) && i in have).length + rnd() * 2;
+    const best = pool.map(r => [score(r), r]).sort((a, b) => b[0] - a[0])[0][1];
+    out[best.id] = Math.min(best.def, 7 - total());
+  }
+  return out;
+}
+// An offer you spotted is worth remembering for a week, no longer.
+const pinFresh = (pin, now) => !!pin && now - pin.d < 7 * 864e5;
+if (typeof module !== 'undefined') module.exports = { weekPlan, pinFresh, byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, STORES, storeIds, cheeseJobs, FILTERS };

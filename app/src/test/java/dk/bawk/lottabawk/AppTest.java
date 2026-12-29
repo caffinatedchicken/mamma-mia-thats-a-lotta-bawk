@@ -48,6 +48,31 @@ public class AppTest {
         assertEquals("https://etilbudsavis.dk/soeg/hakket%20oksek%C3%B8d?businessIds=%5B%22c1edq%22%2C%229ba51%22%2C%2211deC%22%2C%22DWZE1w%22%5D",
                 Shadows.shadowOf(a).getNextStartedActivity().getDataString());
     }
+    @Test public void remindsUntilTheListIsEmpty() {
+        android.app.Application c = org.robolectric.RuntimeEnvironment.getApplication();
+        android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+        android.app.AlarmManager am = c.getSystemService(android.app.AlarmManager.class);
+        Reminder.set(c, 960, "Husk", "skraldeposer");
+        assertEquals(1, Shadows.shadowOf(am).getScheduledAlarms().size());
+        new Reminder().onReceive(c, new Intent(Reminder.RING));
+        assertEquals("skraldeposer", nm.getActiveNotifications()[0].getNotification().extras.getCharSequence("android.text").toString());
+        Reminder.set(c, 960, "Husk", "");
+        assertEquals(0, nm.getActiveNotifications().length);
+        new Reminder().onReceive(c, new Intent(Reminder.RING));
+        assertEquals(0, nm.getActiveNotifications().length);
+        Reminder.set(c, -1, "", "");
+        assertEquals(0, Shadows.shadowOf(am).getScheduledAlarms().size());
+    }
+    @Test public void nextAlarmIsTodayOrTomorrow() {
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        now.set(2026, java.util.Calendar.DECEMBER, 31, 16, 0, 0);
+        java.util.Calendar t = java.util.Calendar.getInstance();
+        t.setTimeInMillis(Reminder.next(now, 17 * 60));
+        assertEquals(31, t.get(java.util.Calendar.DAY_OF_MONTH));
+        t.setTimeInMillis(Reminder.next(now, 9 * 60));
+        assertEquals(1, t.get(java.util.Calendar.DAY_OF_MONTH));
+        assertEquals(9, t.get(java.util.Calendar.HOUR_OF_DAY));
+    }
     @Test public void shortcutOpensList() {
         MainActivity a = Robolectric.buildActivity(MainActivity.class, new Intent(MainActivity.SHOP)).setup().get();
         assertTrue(Shadows.shadowOf(a.web).getLastLoadedUrl().endsWith("#shop"));

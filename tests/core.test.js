@@ -27,3 +27,9 @@ test('every item has a clean search word', () => { for (const i in ING) { const 
 test('stores can be switched off', () => { assert.equal(C.storeIds([]).split(',').length, 4); assert.equal(C.storeIds(['Netto', 'REMA 1000', '365discount']), 'c1edq'); assert.equal(C.storeIds(C.STORES.map(s => s[0])), ''); });
 test('every swap belongs to an item', () => { for (const i in SWAP) assert(ING[i] && SWAP[i][0] && SWAP[i][1], i); });
 test('cheese frames', () => { for (const r of RECIPES) for (const j of C.cheeseJobs(r)) assert(CHEESE[j], r.id); assert.deepEqual(C.cheeseJobs(C.byId('gricia')), ['sauce']); assert.deepEqual(C.cheeseJobs(C.byId('caprese')), ['fresh']); assert.deepEqual(C.cheeseJobs(C.byId('patate')), ['melt', 'hard']); assert.deepEqual(C.cheeseJobs(C.byId('aglio')), []); });
+test('the Don plans a cheap week and keeps what is there', () => {
+  for (let i = 0; i < 200; i++) { const w = C.weekPlan({ tagliata: 1 }); assert.equal(w.tagliata, 1); assert.equal(Object.values(w).reduce((a, b) => a + b), 7);
+    for (const id in w) assert(id === 'tagliata' || C.byId(id).cheap, id); }
+  assert.deepEqual(C.weekPlan({ ragu: 8 }), { ragu: 8 });
+});
+test('spotted offers expire after a week', () => { const d = 1e12; assert(C.pinFresh({ d }, d + 6 * 864e5)); assert(!C.pinFresh({ d }, d + 8 * 864e5)); assert(!C.pinFresh(undefined, d)); });

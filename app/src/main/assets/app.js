@@ -1,11 +1,18 @@
 // Screens. Window.Bawk is the Android bridge; in a browser we fall back to localStorage.
 const B = window.Bawk;
 const load = () => { try { return JSON.parse((B ? B.load() : localStorage.getItem('lottabawk')) || '{}') || {}; } catch (e) { return {}; } };
-const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], offStores: [], grog: true, voice: false, oko: false }, load());
-const save = () => { const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
+const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], offStores: [], pins: {}, remind: -1, grog: true, voice: false, oko: false }, load());
+const save = () => { remindMe(); const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
 
 const T = {
-  dishes: ['Retter', 'Dishes'], plan: ['Plan', 'Plan'], shop: ['Indkøb', 'Shopping'],
+  tonight: ['Spis i dag', 'Eat today'], make: ['👩‍🍳 Lav den', '👩‍🍳 Cook it'], eaten: ['✓ Spist', '✓ Eaten'], undo: ['↩ Fortryd', '↩ Undo'],
+  remember: ['Husk at købe', 'Remember to buy'], thought: ['Kom i tanke om noget?', 'Thought of something?'], nothing: ['Intet at huske. Nyd det.', 'Nothing to remember. Enjoy it.'],
+  where: ['Hvor skal jeg hen?', 'Where do I go?'], loose: ['varer uden et tilbud, du har set', 'items without an offer you have spotted'],
+  queue: ['Bagefter i køen', 'Next in the queue'], swapIn: ['Spis den i dag', 'Eat it today'], week: ['🤌 Lad Donen planlægge ugen', '🤌 Let the Don plan the week'],
+  nag: ['Mind mig om det', 'Remind me'], nagInfo: ['Hver dag på samme tid, indtil det er købt eller spist.', 'Every day at the same time, until it is bought or eaten.'], nagOn: ['Slå påmindelse til', 'Turn on reminder'], off: ['Slå fra', 'Turn off'],
+  blocked: ['Android blokerer notifikationer fra appen. Slå dem til i telefonens indstillinger.', 'Android is blocking notifications from the app. Allow them in the phone settings.'],
+  nTitle: ['Husk at købe', 'Remember to buy'], nEat: ['I dag spiser du', 'Today you are eating'], spotted: ['Set på tilbud i', 'Spotted on offer in'], tidy: ['Fjern de købte', 'Remove bought ones'],
+  dishes: ['Retter', 'Dishes'], plan: ['I dag', 'Today'], shop: ['Indkøb', 'Shopping'],
   k: ['Klassisk', 'Classic'], n: ['Nyere', 'Newer'], back: ['🪑 Rygdag', '🪑 Back day'], rain: ['🌧️ Møgvejr', '🌧️ Foul weather'], fast: ['⚡ Højst 30 min', '⚡ 30 min or less'], veg: ['🥬 Uden kød', '🥬 No meat'],
   cheap: ['💰 Billig', '💰 Cheap'], rare: ['🗝️ Mindre kendt', '🗝️ Lesser known'], oko: ['🌱 Søg efter øko', '🌱 Search for organic'],
   pick: ['🤌 Spørg Donen', '🤌 Ask the Don'], none: ['Hønen fandt ingen retter. Fjern et filter.', 'The hen found nothing. Remove a filter.'],
@@ -18,7 +25,7 @@ const T = {
   emptyShop: ['Ingen varer endnu. Læg en ret i planen, eller skriv en vare herunder.', 'Nothing here yet. Add a dish to the plan, or type an item below.'],
   find: ['Find en ret', 'Find a dish'], made: ['Fjern fra planen', 'Remove from plan'], goShop: ['Se indkøbslisten', 'See the shopping list'],
   reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
-  own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
+  own: ['Husk også', 'Also remember'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
   cheese: ['🧀 Osten', '🧀 The cheese'], frame: ['Forslag, ikke en lov.', 'A suggestion, not a law.'],
   fresh: ['Frisk og mild, helst i lage. Ikke skæreost, den skal bruges i caprese', 'Fresh and mild, ideally in brine. Not a slicing cheese, it is for the caprese'],
   or: ['Ellers:', 'Or:'],
@@ -33,9 +40,23 @@ const pcs = n => `${n} ${t(n === 1 ? 'portion' : 'portions')}`;
 const mins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} ${L() ? 'h' : 't'}${m % 60 ? ` ${m % 60} min` : ''}`;
 const $ = id => document.getElementById(id);
 
-let tab = 'dishes', open = null, cookAt = -1, filters = [], more = false, helpFor = '', portions = {}, wipe = false;
+let tab = 'dishes', open = null, cookAt = -1, filters = [], more = false, helpFor = '', undo = null, portions = {}, wipe = false;
 const count = id => S.plan[id] || portions[id] || byId(id).def;
 
+const pinOf = id => pinFresh(S.pins[id], Date.now()) ? S.pins[id].s : '';
+// Everything still to buy, except what is probably in the cupboard already. Your own items come first: they are the ones that get forgotten.
+function toBuy() {
+  const need = needs(S.plan);
+  return S.extra.filter(x => !x.done).map(x => ({ name: x.t, store: pinOf('own:' + x.t) }))
+    .concat(SECTIONS.flatMap(([k]) => Object.keys(need).filter(i => ING[i][0] === k && k !== 'skab' && !isTicked(S.ticks, i, need[i]))).map(i => ({ name: ING[i][2 + L()].split(',')[0], store: pinOf(i) })));
+}
+function remindMe() {
+  if (!B) return;
+  const buy = toBuy(), eat = Object.keys(S.plan).find(byId), line = [];
+  if (buy.length) line.push(buy.slice(0, 6).map(x => x.name).join(', ') + (buy.length > 6 ? ` + ${buy.length - 6}` : ''));
+  if (eat) line.push(`${t('nEat')}: ${byId(eat).name[L()]}`);
+  B.remind(S.remind, buy.length ? t('nTitle') : t('nEat'), buy.length ? line.join('\n') : eat ? byId(eat).name[L()] : '');
+}
 const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><i>${r.icon}</i><span><b>${r.name[L()]}</b>
   <span class="dim small">${sub || `${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}`}</span></span></button>`;
 const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
@@ -46,7 +67,9 @@ const rawMozzarella = i => i === 'mozzarella' && (open ? open === 'caprese' : 'c
 const swap = i => rawMozzarella(i) ? `<small class="swap">${t('fresh')}</small>` : SWAP[i] ? `<small class="swap">${SWAP[i][L()][0] === '!' ? SWAP[i][L()].slice(1) : `${t('or')} ${SWAP[i][L()]}`}</small>` : '';
 // One quiet button per item; everything you only need now and then lives behind it.
 const help = (id, w) => w ? `<button class="tag" data-do="help" data-v="${esc(id)}" aria-expanded="${helpFor === id}" aria-label="${t('help')} ${esc(w)}">?</button>` : '';
-const panel = (id, w, hint) => helpFor === id ? `<div class="panel">${hint}<button class="big" data-do="offer" data-v="${esc(w)}">${t('offer')} ${esc(w)}</button></div>` : '';
+const panel = (id, w, hint, key = id) => helpFor === id ? `<div class="panel">${hint}<button class="big" data-do="offer" data-v="${esc(w)}">${t('offer')} ${esc(w)}</button>
+  <p class="small">${t('spotted')}</p><div class="chips">${STORES.map(([n]) => `<button data-do="pin" data-v="${n}" data-k="${esc(key)}" aria-pressed="${pinOf(key) === n}">${n}</button>`).join('')}</div></div>` : '';
+const badge = key => pinOf(key) ? `<small class="swap">📍 ${pinOf(key)}</small>` : '';
 const V = {
   dishes() {
     const list = filterRecipes(filters);
@@ -68,25 +91,37 @@ const V = {
       <div><button class="big alt" data-do="back">${t('back2')}</button><button class="big" data-do="next">${t(last ? 'done' : 'next')}</button></div></div>`;
   },
   plan() {
-    const ids = Object.keys(S.plan).filter(byId);
-    if (!ids.length) return `<p>${t('emptyPlan')}</p><button class="big" data-do="tab" data-v="dishes">${t('find')}</button>`;
-    const m = matches(S.plan);
-    return ids.map(id => `<div class="row"><button class="link" data-do="open" data-v="${id}">${byId(id).icon} ${byId(id).name[L()]}</button>
-      <div>${stepper(id)}<button class="quiet" data-do="toggle" data-v="${id}">${t('made')}</button></div></div>`).join('')
-      + `<button class="big" data-do="tab" data-v="shop">${t('goShop')}</button>`
-      + (m.length ? `<h2>${t('reuse')}</h2>${m.map(x => card(x.r, `${t('shares')}: ${x.shared.map(i => ING[i][2 + L()].toLowerCase()).join(', ')}`)).join('')}` : '');
+    const ids = Object.keys(S.plan).filter(byId), now = ids[0], buy = toBuy();
+    const names = l => esc(l.slice(0, 5).map(x => x.name).join(', ')) + (l.length > 5 ? ` + ${l.length - 5}` : '');
+    const trips = STORES.map(([n]) => [n, buy.filter(x => x.store === n)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
+    const loose = buy.filter(x => !x.store).length;
+    const h = m => `${String(Math.floor(m / 60)).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`;
+    return `${undo ? `<button class="big alt" data-do="undo">${t('undo')}</button>` : ''}
+      <h2 class="first">🍽️ ${t('tonight')}</h2>${now ? card(byId(now), pcs(S.plan[now])) + `<div class="duo"><button class="big" data-do="cooknow" data-v="${now}">${t('make')}</button><button class="big alt" data-do="eaten" data-v="${now}">${t('eaten')}</button></div>`
+        : `<p>${t('emptyPlan')}</p><button class="big" data-do="tab" data-v="dishes">${t('find')}</button>`}
+      <h2>🛒 ${t('remember')}</h2>
+      <form class="add"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('thought')}"><button aria-label="${t('type')}">+</button></form>
+      ${buy.length ? `<p>${names(buy)}</p>
+        ${trips.length ? `<h2>📍 ${t('where')}</h2>${trips.map(([n, l]) => `<p><b>${n}:</b> ${names(l)}</p>`).join('')}${loose ? `<p class="dim small">+ ${loose} ${t('loose')}</p>` : ''}` : ''}
+        <button class="big" data-do="tab" data-v="shop">${t('goShop')} (${buy.length})</button>` : `<p class="dim">${t('nothing')}</p>`}
+      ${ids.length > 1 ? `<h2>📋 ${t('queue')}</h2>` : ''}${ids.slice(1).map(id => `<div class="row"><button class="link" data-do="open" data-v="${id}">${byId(id).icon} ${byId(id).name[L()]}</button>
+      <div>${stepper(id)}<button class="quiet" data-do="toggle" data-v="${id}" aria-label="${t('made')}">✕</button></div><button class="quiet" style="color:inherit;padding:0" data-do="first" data-v="${id}">${t('swapIn')}</button></div>`).join('')}
+      <button class="big alt" data-do="week">${t('week')}</button>
+      <h2>🔔 ${t('nag')}</h2><p class="dim small">${t('nagInfo')}</p>
+      ${S.remind >= 0 ? `<div class="step"><button data-do="nag" data-v="-30" aria-label="−30 min">−</button><span>${h(S.remind)}</span><button data-do="nag" data-v="30" aria-label="+30 min">+</button><button class="quiet" style="width:auto;font-size:17px;background:none" data-do="nagoff">${t('off')}</button></div>
+        ${B && !B.canNotify() ? `<p class="small" style="color:var(--tom)">${t('blocked')}</p>` : ''}` : `<button class="big alt" data-do="nagon">${t('nagOn')}</button>`}`;
   },
   shop() {
     const need = needs(S.plan), ids = Object.keys(need);
-    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>${help(i, searchWord(i))}</div>${panel(i, searchWord(i), swap(i))}`; };
-    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>${help('own' + i, x.t)}</div>${panel('own' + i, x.t, '')}`).join('')}</div>` : '';
+    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}${badge(i)}</span>${a ? `<em>${a}</em>` : ''}</button>${help(i, searchWord(i))}</div>${panel(i, searchWord(i), swap(i))}`; };
+    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}${badge('own:' + x.t)}</span></button>${help('own' + i, x.t)}</div>${panel('own' + i, x.t, '', 'own:' + x.t)}`).join('')}</div>${S.extra.some(x => x.done) ? `<button class="quiet" data-do="tidy">${t('tidy')}</button>` : ''}` : '';
     const left = ids.filter(i => ING[i][0] !== 'skab' && !isTicked(S.ticks, i, need[i])).length + S.extra.filter(x => !x.done).length;
     const any = ids.length + S.extra.length;
     const secs = SECTIONS.map(([k, e, ...n]) => { const l = ids.filter(i => ING[i][0] === k); return l.length ? `<h2>${e} ${n[L()]}</h2><div class="group">${l.map(item).join('')}</div>` : ''; });
     return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>
-      ${secs.slice(0, 4).join('')}${own}
+      ${own}
       <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
-      ${secs[4]}
+      ${secs.join('')}
       ${any ? `<h2>${t('stores')}</h2><div class="chips">${STORES.map(([n]) => `<button data-do="store" data-v="${n}" aria-pressed="${!S.offStores.includes(n)}">${n}</button>`).join('')}<button data-do="oko" aria-pressed="${S.oko}">${t('oko')}</button></div>${storeIds(S.offStores) ? '' : `<p class="dim small">${t('anyStore')}</p>`}${grog(STORE_TALK[L()])}` : ''}
       ${any ? `<button class="big alt" data-do="share">${t('share')}</button><button class="big alt" style="color:var(--tom)" data-do="wipe">${t(wipe ? 'sure' : 'wipe')}</button>` : ''}`;
   },
@@ -107,14 +142,14 @@ function render(top) {
   $('top').innerHTML = `<h1>${open ? byId(open).name[L()] : view === 'dishes' ? 'Mamma mia, that’s a lotta bawk!' : t(tab)}</h1>`
     + (open ? `<button data-do="back">${t('back2')}</button>` : `<button data-do="lang">${L() ? 'Dansk' : 'English'}</button>`);
   $('main').innerHTML = V[view]();
-  $('nav').innerHTML = [['dishes', '🍝'], ['plan', '📋'], ['shop', '🛒']].map(([k, e]) => `<button data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><b>${e}</b>${t(k)}</button>`).join('');
+  $('nav').innerHTML = [['plan', '📅'], ['dishes', '🍝'], ['shop', '🛒']].map(([k, e]) => `<button data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><b>${e}</b>${t(k)}</button>`).join('');
   $('nav').style.display = view === 'cook' ? 'none' : '';
   $('main').scrollTop = top ? 0 : y;
   talk(view === 'cook');
   if (B) B.keepOn(view === 'cook' || view === 'shop');
 }
 function goBack() { // true if handled inside the app; also called by Android's back button
-  if (cookAt > 0) cookAt--; else if (cookAt === 0) cookAt = -1; else if (open) open = null; else if (tab !== 'dishes') tab = 'dishes'; else return false;
+  if (cookAt > 0) cookAt--; else if (cookAt === 0) cookAt = -1; else if (open) open = null; else if (tab !== 'plan') tab = 'plan'; else return false;
   render(true); return true;
 }
 function setTab(v) { helpFor = ''; tab = v; open = null; cookAt = -1; render(true); }
@@ -132,6 +167,14 @@ const DO = {
   tab: setTab, back: goBack, lang() { S.lang = L() ? 'da' : 'en'; },
   filter(v) { if (filters.includes(v)) filters = filters.filter(f => f !== v); else filters = filters.filter(f => !(v === 'k' && f === 'n') && !(v === 'n' && f === 'k')).concat(v); },
   filters() { more = !more; }, help(v) { helpFor = helpFor === v ? '' : v; },
+  cooknow(v) { open = v; cookAt = 0; return 1; },
+  eaten(v) { undo = JSON.stringify(S.plan); if (--S.plan[v] < 1) delete S.plan[v]; portions = {}; },
+  undo() { S.plan = JSON.parse(undo); undo = null; },
+  first(v) { S.plan = { [v]: S.plan[v], ...S.plan }; return 1; },
+  week() { undo = JSON.stringify(S.plan); S.plan = weekPlan(S.plan); return 1; },
+  pin(v, k) { if (pinOf(k) === v) delete S.pins[k]; else S.pins[k] = { s: v, d: Date.now() }; },
+  tidy() { S.extra = S.extra.filter(x => !x.done); helpFor = ''; },
+  nagon() { S.remind = 960; if (B) B.askNotify(); }, nagoff() { S.remind = -1; }, nag(v) { S.remind = (S.remind + +v + 1440) % 1440; },
   pick() { const l = filterRecipes(filters); open = l[Math.floor(Math.random() * l.length)].id; return 1; },
   open(v) { open = v; return 1; },
   toggle(v) { if (v in S.plan) delete S.plan[v]; else S.plan[v] = count(v); },
@@ -150,12 +193,12 @@ const DO = {
     if (B) B.offers(v, ids);
     else window.open('https://etilbudsavis.dk/soeg/' + encodeURIComponent(v) + (ids ? '?businessIds=' + encodeURIComponent(JSON.stringify(ids.split(','))) : ''), '_blank', 'noopener');
   },
-  wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; wipe = false; return 1; } wipe = true; },
+  wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; S.pins = {}; wipe = false; return 1; } wipe = true; },
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
-  const a = b.dataset.do; if (a !== 'wipe') wipe = false;
-  const top = DO[a](b.dataset.v); save();
+  const a = b.dataset.do; if (a !== 'wipe') wipe = false; if (a !== 'undo') undo = null;
+  const top = DO[a](b.dataset.v, b.dataset.k); save();
   if (a !== 'tab' && a !== 'back') render(top === 1);
 });
 document.addEventListener('submit', e => {
@@ -165,4 +208,6 @@ document.addEventListener('submit', e => {
 // Straight to the list if a shopping trip is under way (something ticked, something left) or via the icon shortcut.
 const n0 = needs(S.plan), k0 = Object.keys(n0).filter(i => ING[i][0] !== 'skab');
 if (location.hash === '#shop' || (k0.some(i => isTicked(S.ticks, i, n0[i])) && k0.some(i => !isTicked(S.ticks, i, n0[i])))) tab = 'shop';
-render(true);
+else if (location.hash === '#add' || Object.keys(S.plan).length || S.extra.length) tab = 'plan';
+render(true); remindMe();
+if (location.hash === '#add') $('newitem').focus();

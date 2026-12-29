@@ -21,7 +21,7 @@ import java.util.Set;
 
 /** A thin shell: the screens live in assets/, and everything is stored on the phone. */
 public class MainActivity extends Activity {
-    static final String SHOP = "dk.bawk.lottabawk.SHOP";
+    static final String SHOP = "dk.bawk.lottabawk.SHOP", ADD = "dk.bawk.lottabawk.ADD";
     WebView web;
 
     @Override protected void onCreate(Bundle b) {
@@ -46,12 +46,13 @@ public class MainActivity extends Activity {
             return in.consumeSystemWindowInsets();
         });
         setContentView(root);
-        web.loadUrl("file:///android_asset/index.html" + (SHOP.equals(getIntent().getAction()) ? "#shop" : ""));
+        web.loadUrl("file:///android_asset/index.html" + (SHOP.equals(getIntent().getAction()) ? "#shop" : ADD.equals(getIntent().getAction()) ? "#add" : ""));
     }
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         if (SHOP.equals(i.getAction())) web.evaluateJavascript("setTab('shop')", null);
+        if (ADD.equals(i.getAction())) web.evaluateJavascript("setTab('plan');document.getElementById('newitem').focus()", null);
     }
 
     @Override public void onBackPressed() {
@@ -116,7 +117,16 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    @Override public void onRequestPermissionsResult(int code, String[] what, int[] result) {
+        web.evaluateJavascript("render()", null);
+    }
+
     class Bridge {
+        @JavascriptInterface public void remind(int minutes, String title, String text) { Reminder.set(MainActivity.this, minutes, title, text); }
+        @JavascriptInterface public boolean canNotify() { return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled(); }
+        @JavascriptInterface public void askNotify() {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1));
+        }
         @JavascriptInterface public void say(String text, String lang) { runOnUiThread(() -> MainActivity.this.say(text, lang)); }
         @JavascriptInterface public void hush() { runOnUiThread(MainActivity.this::hush); }
         private SharedPreferences prefs() { return getSharedPreferences("lottabawk", MODE_PRIVATE); }
