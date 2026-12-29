@@ -64,7 +64,7 @@ const FALLBACK = [
   ['Grog imponeret. Du se stærk ud med den ske.', 'Grog impressed. You look strong with that spoon.'],
 ];
 const BIG = ['Vent. Der være tal over femten. Grog bare læse, hvad der stå.', 'Wait. There is number over fifteen. Grog just read what it say.'];
-const OFFERS = ['Tryk på 🏷️, så browser vise tilbud på vare. Grog kun lede i dine butikker. Du vælge dem nederst.', 'Tap 🏷️ and browser show offers on item. Grog only look in your stores. You choose them at bottom.'];
+const OFFERS = ['Tryk på 🏷️, så browser vise tilbud på vare. Grog kun lede i dine butikker. Du vælge dem nederst. Finde ikke ost? Tage anden ost. Ost være ost.', 'Tap 🏷️ and browser show offers on item. Grog only look in your stores. You choose them at bottom. Not find cheese? Take other cheese. Cheese is cheese.'];
 const STORE_TALK = ['Grog kende REMA. Grog bare ikke kende tal bagefter.', 'Grog know REMA. Grog just not know number after.'];
 const FINISH = ['FÆRDIG! Grog og mad være klar. BAWK!', 'DONE! Grog and food is ready. BAWK!'];
 

@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert');
 const A = '../app/src/main/assets/';
-const { SECTIONS, UNITS, ING, RECIPES } = require(A + 'data.js');
+const { SECTIONS, UNITS, ING, SWAP, RECIPES } = require(A + 'data.js');
 const C = require(A + 'core.js');
 test('data is complete', () => {
   assert.equal(new Set(RECIPES.map(r => r.id)).size, RECIPES.length);
@@ -14,7 +14,7 @@ test('data is complete', () => {
   }
   assert.deepEqual(Object.keys(ING).filter(i => !used.has(i)), []);
 });
-test('no alcohol in any dish', () => assert(!/(?<!\p{L})(\p{L}*vin|wine|vodka|marsala|amaretto|rom|rum|grappa|likør|liqueur|øl|beer)(?!\p{L})/iu.test(JSON.stringify([ING, RECIPES.map(r => [r.steps, r.name])]))));
+test('no alcohol in any dish', () => assert(!/(?<!\p{L})(\p{L}*vin|wine|vodka|marsala|amaretto|rom|rum|grappa|likør|liqueur|øl|beer)(?!\p{L})/iu.test(JSON.stringify([ING, SWAP, RECIPES.map(r => [r.steps, r.name])]))));
 test('amounts add up', () => {
   assert.equal(C.needs({ aglio: 1, cacio: 2 }).spaghetti, 330);
   assert.equal(C.fmt('flaaede', 1.25, 'da', true), '2 dåse'); assert.equal(C.fmt('loeg', 1.5, 'en'), '1½');
@@ -25,3 +25,4 @@ test("dish count matches the README", () => assert.deepEqual([RECIPES.length, RE
 test('every filter finds something', () => { for (const f in C.FILTERS) assert(C.filterRecipes([f]).length, f); assert(C.filterRecipes(['back', 'rain']).length); });
 test('every item has a clean search word', () => { for (const i in ING) { const w = C.searchWord(i); assert(['salt', 'peber'].includes(i) ? !w : /^[a-zæøåé ]+$/.test(w), i + ': ' + w); } });
 test('stores can be switched off', () => { assert.equal(C.storeIds([]).split(',').length, 4); assert.equal(C.storeIds(['Netto', 'REMA 1000', '365discount']), 'c1edq'); assert.equal(C.storeIds(C.STORES.map(s => s[0])), ''); });
+test('every swap belongs to an item', () => { for (const i in SWAP) assert(ING[i] && SWAP[i][0] && SWAP[i][1], i); });

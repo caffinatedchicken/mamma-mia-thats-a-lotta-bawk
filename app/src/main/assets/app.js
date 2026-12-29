@@ -19,6 +19,7 @@ const T = {
   find: ['Find en ret', 'Find a dish'], made: ['Fjern fra planen', 'Remove from plan'], goShop: ['Se indkøbslisten', 'See the shopping list'],
   reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
   own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
+  or: ['Ellers:', 'Or:'],
   offer: ['Se tilbud på', 'See offers on'],
   stores: ['🏷️ Se tilbud i', '🏷️ See offers in'], anyStore: ['Ingen valgt: så viser vi alle butikker.', 'None chosen: all stores are shown.'],
   share: ['Send listen', 'Send the list'], wipe: ['Ryd listen og planen', 'Clear the list and plan'], sure: ['Sikker? Tryk igen for at rydde alt', 'Sure? Tap again to clear everything'],
@@ -38,18 +39,19 @@ const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><
 const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
 
 const grog = s => S.grog ? `<div class="grog"><i>💪</i><span><b>Grog:</b> ${s}</span></div>` : '';
+const swap = i => SWAP[i] ? `<small class="swap">${SWAP[i][L()][0] === '!' ? SWAP[i][L()].slice(1) : `${t('or')} ${SWAP[i][L()]}`}</small>` : '';
 const tag = w => w ? `<button class="tag" data-do="offer" data-v="${esc(w)}" aria-label="${t('offer')} ${esc(w)}">🏷️</button>` : '';
 const V = {
   dishes() {
     const list = filterRecipes(filters);
-    return `<div class="chips">${['k', 'n', 'rare', 'cheap', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
+    return `${filters.length ? '' : '<img class="hero" src="kok.webp" alt="">'}<div class="chips">${['k', 'n', 'rare', 'cheap', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
       ${list.length ? `<button class="big alt" data-do="pick">${t('pick')}</button>` + list.map(r => card(r)).join('') : `<p>${t('none')}</p>`}`;
   },
   recipe() {
     const r = byId(open), n = count(open);
     return `<p>${r.note[L()]}</p>${grog(GROG[r.id][L()])}<p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
       ${stepper(open)}<button class="big ${open in S.plan ? 'alt' : ''}" data-do="toggle" data-v="${open}">${t(open in S.plan ? 'inplan' : 'add')}</button>
-      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>
+      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}${swap(i)}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>
       <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>
       <button class="quiet" style="padding:0" data-do="grog">${t(S.grog ? 'grogOff' : 'grogOn')}</button>`;
   },
@@ -70,7 +72,7 @@ const V = {
   },
   shop() {
     const need = needs(S.plan), ids = Object.keys(need);
-    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>${tag(searchWord(i))}</div>`; };
+    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}${swap(i)}</span>${a ? `<em>${a}</em>` : ''}</button>${tag(searchWord(i))}</div>`; };
     const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>${tag(x.t)}</div>`).join('')}</div>` : '';
     const left = ids.filter(i => ING[i][0] !== 'skab' && !isTicked(S.ticks, i, need[i])).length + S.extra.filter(x => !x.done).length;
     const any = ids.length + S.extra.length;

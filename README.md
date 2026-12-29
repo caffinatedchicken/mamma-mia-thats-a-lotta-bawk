@@ -1,5 +1,7 @@
 # Mamma mia, that's a lotta bawk! 🐔🍝
 
+![Kokkehønen serverer aftensmad](app/src/main/assets/kok.webp)
+
 Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk og engelsk, uden konto, reklamer og internet.
 *Italian recipes and a pocket shopping list for Android. Danish and English. No account, no ads, no internet.*
 
@@ -9,6 +11,7 @@ Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk o
 - **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
 - **Grog i køkkenet:** Grog kommenterer hvert trin og kan læse op med telefonens egen offline-stemme. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
 - **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). 🌱 søger efter øko. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
+- **Kan du ikke finde det?** Under varen står, hvad du kan tage i et almindeligt dansk supermarked i stedet.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.
 - **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
 

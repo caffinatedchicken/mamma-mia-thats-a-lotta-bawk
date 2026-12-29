@@ -70,6 +70,37 @@ const ING = {
   salt: ['skab', '', 'Salt', 'Salt'],
   peber: ['skab', '', 'Sort peber', 'Black pepper'],
 };
+// What to grab in an ordinary Danish supermarket when the Italian original is missing. A leading ! marks a tip rather than a swap.
+const SWAP = {
+  pecorino: ['parmesan, grana padano eller Vesterhavsost', 'parmesan, grana padano or another hard mature cheese'],
+  parmesan: ['grana padano (billigere) eller Vesterhavsost', 'grana padano (cheaper) or another hard mature cheese'],
+  feta: ['helt almindelig feta eller salatost', 'ordinary feta or salad cheese'],
+  mozzarella: ['revet mozzarella fra posen', 'grated mozzarella from a bag'],
+  burrata: ['frisk mozzarella og en skefuld creme fraiche', 'fresh mozzarella and a spoonful of crème fraîche'],
+  mascarpone: ['flødeost naturel rørt med lidt piskefløde', 'plain cream cheese loosened with a little cream'],
+  pancetta: ['bacon i tern, gerne uden for meget røg', 'diced bacon, not too smoky'],
+  laar: ['kyllingelår med ben, giv dem længere tid', 'thighs on the bone, cook them longer'],
+  boef: ['oksefilet eller en anden mør bøf', 'sirloin or another tender steak'],
+  pastaeg: ['!Står i karton på køl, ca. 50 g svarer til ét æg', '!Sold in a carton in the chiller, about 50 g equals one egg'],
+  gnocchi: ['kogte kartofler i tern', 'boiled potatoes, diced'],
+  smaapasta: ['suppehorn eller knækket spaghetti', 'small macaroni or broken spaghetti'],
+  orzo: ['suppehorn eller knækket spaghetti', 'small macaroni or broken spaghetti'],
+  tagliatelle: ['båndpasta eller spaghetti', 'any ribbon pasta or spaghetti'],
+  risottoris: ['grødris', 'pudding rice'],
+  boenner: ['andre hvide bønner eller kikærter', 'other white beans or chickpeas'],
+  kikaerter: ['hvide bønner', 'white beans'],
+  ansjos: ['!Skal være saltede i olie, ikke de søde krydrede. Ellers ekstra kapers', '!Must be salted in oil, not the sweet Scandinavian kind. Otherwise extra capers'],
+  kapers: ['hakkede grønne oliven og lidt citron', 'chopped green olives and a little lemon'],
+  soltomat: ['en ekstra skefuld tomatpuré', 'an extra spoonful of tomato purée'],
+  ladyfingers: ['lagkagebund skåret i strimler', 'sponge cake cut into strips'],
+  broed: ['franskbrød, gerne fra i går', 'any white loaf, yesterday\'s is fine'],
+  selleri: ['et lille stykke knoldselleri', 'a small piece of celeriac'],
+  basilikum: ['persille eller lidt tørret basilikum', 'parsley or a little dried basil'],
+  rosmarin: ['tørret rosmarin eller timian', 'dried rosemary or thyme'],
+  rucola: ['babyspinat eller anden grøn salat', 'baby spinach or other green salad'],
+  aubergine: ['squash', 'courgette'],
+  tomat: ['en dåse flåede tomater', 'a tin of peeled tomatoes'],
+};
 // era: k = classic, n = newer. act = minutes on your feet, tot = total minutes.
 // cheap = mostly pantry, vegetables and eggs. rare = classics seldom seen in Denmark.
 // rain = comfort food, veg = no meat or fish (hard cheeses may contain rennet).
@@ -280,4 +311,4 @@ const RECIPES = [
       ['Læg kiks og creme i lag, og slut med creme. Stil den på køl i mindst 4 timer.', 'Layer biscuits and cream, finishing with cream. Chill for at least 4 hours.'],
       ['Sigt kakao over lige før servering. Spis den inden for et døgn eller to.', 'Dust with cocoa just before serving. Eat within a day or two.']] },
 ];
-if (typeof module !== 'undefined') module.exports = { SECTIONS, UNITS, ING, RECIPES };
+if (typeof module !== 'undefined') module.exports = { SECTIONS, UNITS, ING, SWAP, RECIPES };

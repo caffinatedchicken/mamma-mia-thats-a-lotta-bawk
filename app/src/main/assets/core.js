@@ -31,7 +31,7 @@ function fmt(id, amount, lang, shop) {
   return `${whole || !frac ? whole : ''}${frac} ${UNITS[u][l]}`.trim();
 }
 // Danish search word for the offers page. Most names work once the small print is cut off.
-const SEARCH = { feta: 'feta', ansjos: 'ansjoser', selleri: 'bladselleri', svampe: 'champignon', pancetta: 'bacon', laar: 'kyllingelår', peberfrugt: 'peberfrugt', persille: 'persille', smaapasta: 'pasta', orzo: 'orzo', pastaeg: 'pasteuriserede æg', boenner: 'hvide bønner', soltomat: 'soltørrede tomater', broed: 'ciabatta', kaffe: 'kaffe', oregano: 'oregano' };
+const SEARCH = { feta: 'feta', ansjos: 'ansjosfileter', selleri: 'bladselleri', svampe: 'champignon', pancetta: 'bacon', laar: 'kyllingelår', peberfrugt: 'peberfrugt', persille: 'persille', smaapasta: 'pasta', orzo: 'orzo', pastaeg: 'pasteuriserede æg', boenner: 'hvide bønner', soltomat: 'soltørrede tomater', broed: 'ciabatta', kaffe: 'kaffe', oregano: 'oregano' };
 const searchWord = i => ['salt', 'peber'].includes(i) ? '' : SEARCH[i] || ING[i][2].split(/,| eller | \(/)[0].toLowerCase();
 // Chain ids as they appear in eTilbudsavis' own filter links.
 const STORES = [['Netto', '9ba51'], ['REMA 1000', '11deC'], ['365discount', 'DWZE1w'], ['Kvickly', 'c1edq']];
