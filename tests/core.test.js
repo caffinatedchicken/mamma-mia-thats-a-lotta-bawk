@@ -22,3 +22,4 @@ test('amounts add up', () => {
 });
 test('a tick only covers what was bought', () => { assert(C.isTicked({ a: 100 }, 'a', 100)); assert(!C.isTicked({ a: 100 }, 'a', 200)); });
 test('every filter finds something', () => { for (const f in C.FILTERS) assert(C.filterRecipes([f]).length, f); assert(C.filterRecipes(['back', 'rain']).length); });
+test('every item has a clean search word', () => { for (const i in ING) { const w = C.searchWord(i); assert(['salt', 'peber'].includes(i) ? !w : /^[a-zæøåé ]+$/.test(w), i + ': ' + w); } });

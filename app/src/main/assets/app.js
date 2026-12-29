@@ -18,6 +18,7 @@ const T = {
   find: ['Find en ret', 'Find a dish'], made: ['Fjern fra planen', 'Remove from plan'], goShop: ['Se indkøbslisten', 'See the shopping list'],
   reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
   own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
+  offer: ['Se tilbud på', 'See offers on'],
   share: ['Send listen', 'Send the list'], wipe: ['Ryd listen og planen', 'Clear the list and plan'], sure: ['Sikker? Tryk igen for at rydde alt', 'Sure? Tap again to clear everything'],
 };
 const L = () => S.lang === 'da' ? 0 : 1;
@@ -35,6 +36,7 @@ const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><
 const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
 
 const grog = s => S.grog ? `<div class="grog"><i>💪</i><span><b>Grog:</b> ${s}</span></div>` : '';
+const tag = w => w ? `<button class="tag" data-do="offer" data-v="${esc(w)}" aria-label="${t('offer')} ${esc(w)}">🏷️</button>` : '';
 const V = {
   dishes() {
     const list = filterRecipes(filters);
@@ -66,12 +68,12 @@ const V = {
   },
   shop() {
     const need = needs(S.plan), ids = Object.keys(need);
-    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>`; };
-    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>`).join('')}</div>` : '';
+    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>${tag(searchWord(i))}</div>`; };
+    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>${tag(x.t)}</div>`).join('')}</div>` : '';
     const left = ids.filter(i => ING[i][0] !== 'skab' && !isTicked(S.ticks, i, need[i])).length + S.extra.filter(x => !x.done).length;
     const any = ids.length + S.extra.length;
     const secs = SECTIONS.map(([k, e, ...n]) => { const l = ids.filter(i => ING[i][0] === k); return l.length ? `<h2>${e} ${n[L()]}</h2><div class="group">${l.map(item).join('')}</div>` : ''; });
-    return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>
+    return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>${any ? grog(OFFERS[L()]) : ''}
       ${secs.slice(0, 4).join('')}${own}
       <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
       ${secs[4]}
@@ -128,6 +130,7 @@ const DO = {
   own(v) { S.extra[v].done = !S.extra[v].done; },
   grog() { S.grog = !S.grog; }, voice() { S.voice = !S.voice; }, again() { said = ''; },
   share() { const s = listText(); if (B) B.share(s); else if (navigator.share) navigator.share({ text: s }).catch(() => {}); },
+  offer(v) { if (B) B.offers(v); else window.open('https://etilbudsavis.dk/soeg/' + encodeURIComponent(v), '_blank', 'noopener'); },
   wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; wipe = false; return 1; } wipe = true; },
 };
 document.addEventListener('click', e => {

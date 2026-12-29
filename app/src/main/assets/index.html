@@ -57,6 +57,10 @@ ol li:before{content:counter(s);position:absolute;left:0;font-weight:800;color:v
 .grog{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;font-size:17px}
 .grog i{font-style:normal;font-size:28px;line-height:1.2}
 .cook .grog{margin:0 0 4px}
+.line{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.line .tick{border-bottom:0;flex:1;min-width:0}
+.line .tag{width:56px;flex:none;border-left:1px solid var(--line);font-size:20px}
+.group>.line:last-child{border-bottom:0}
 </style></head>
 <body>
 <header id="top"></header><main id="main"></main><nav id="nav"></nav>

@@ -46,6 +46,7 @@ const FALLBACK = [
   ['Grog imponeret. Du se stærk ud med den ske.', 'Grog impressed. You look strong with that spoon.'],
 ];
 const BIG = ['Vent. Der være tal over femten. Grog bare læse, hvad der stå.', 'Wait. There is number over fifteen. Grog just read what it say.'];
+const OFFERS = ['Grog ikke have internet. Tryk på 🏷️, så åbne din browser og vise tilbud på vare.', 'Grog has no internet. Tap 🏷️ and your browser open and show offers on item.'];
 const FINISH = ['FÆRDIG! Grog og mad være klar. BAWK!', 'DONE! Grog and food is ready. BAWK!'];
 
 // One comment per step, never the same one twice within a dish.

@@ -30,6 +30,9 @@ function fmt(id, amount, lang, shop) {
   const whole = Math.floor(v), frac = { .25: '¼', .5: '½', .75: '¾' }[v - whole] || '';
   return `${whole || !frac ? whole : ''}${frac} ${UNITS[u][l]}`.trim();
 }
+// Danish search word for the offers page. Most names work once the small print is cut off.
+const SEARCH = { selleri: 'bladselleri', svampe: 'champignon', pancetta: 'bacon', laar: 'kyllingelår', peberfrugt: 'peberfrugt', persille: 'persille', smaapasta: 'pasta', orzo: 'orzo', pastaeg: 'pasteuriserede æg', boenner: 'hvide bønner', soltomat: 'soltørrede tomater', broed: 'ciabatta', kaffe: 'kaffe', oregano: 'oregano' };
+const searchWord = i => ['salt', 'peber'].includes(i) ? '' : SEARCH[i] || ING[i][2].split(/,| eller | \(/)[0].toLowerCase();
 // Dishes that reuse the most fresh things already in the plan, so half a pack does not go to waste.
 function matches(plan) {
   const have = needs(plan), fresh = i => ['groent', 'koed', 'koel'].includes(ING[i][0]) && !['hvidloeg', 'loeg', 'parmesan', 'smoer'].includes(i);
@@ -37,4 +40,4 @@ function matches(plan) {
     .map(r => ({ r, shared: Object.keys(r.ing).filter(i => i in have && fresh(i)) }))
     .filter(x => x.shared.length).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3);
 }
-if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, FILTERS };
+if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, FILTERS };

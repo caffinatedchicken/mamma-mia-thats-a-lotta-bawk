@@ -8,6 +8,7 @@ Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk o
 - **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød.
 - **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
 - **Grog i køkkenet:** Grog kommenterer hvert trin og kan læse op med telefonens egen offline-stemme. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
+- **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.
 - **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
 

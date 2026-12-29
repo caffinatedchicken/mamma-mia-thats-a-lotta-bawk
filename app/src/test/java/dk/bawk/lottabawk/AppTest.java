@@ -33,6 +33,14 @@ public class AppTest {
         c.get().hush();
         c.pause().stop().destroy();
     }
+    @Test public void offersOpenInTheBrowser() {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.new Bridge().offers("æg/../x?y");
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        Intent i = Shadows.shadowOf(a).getNextStartedActivity();
+        assertEquals(Intent.ACTION_VIEW, i.getAction());
+        assertEquals("https://etilbudsavis.dk/soeg/%C3%A6g%2F..%2Fx%3Fy", i.getDataString());
+    }
     @Test public void shortcutOpensList() {
         MainActivity a = Robolectric.buildActivity(MainActivity.class, new Intent(MainActivity.SHOP)).setup().get();
         assertTrue(Shadows.shadowOf(a.web).getLastLoadedUrl().endsWith("#shop"));

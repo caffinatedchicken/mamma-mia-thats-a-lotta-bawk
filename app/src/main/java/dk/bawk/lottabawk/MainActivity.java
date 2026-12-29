@@ -1,8 +1,10 @@
 package dk.bawk.lottabawk;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -125,6 +127,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+        /** The app stays offline: the phone's own browser looks up this one word. */
+        @JavascriptInterface public void offers(String word) {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://etilbudsavis.dk/soeg/" + Uri.encode(word)));
+            runOnUiThread(() -> {
+                try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, R.string.no_browser, Toast.LENGTH_LONG).show(); }
             });
         }
         @JavascriptInterface public void share(String text) {
