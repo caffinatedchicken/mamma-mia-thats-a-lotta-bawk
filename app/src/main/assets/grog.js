@@ -1,5 +1,5 @@
 // Grog, kitchen bodybuilder. His twin Throg and Evil Grog (vegetarian, never trains legs) drop by.
-// House rule: Grog may comment on a step but never change it. Real times, temperatures and amounts are always read out as written.
+// House rule: Grog may comment on a step but never change it. He is text only until he gets a proper voice of his own; the phone reads the plain step.
 const GROG = {
   pomodoro: ['Tomat sprække på pande. Grog kende det. Det ske også med trøje.', 'Tomato burst in pan. Grog know this. Also happen with shirt.'],
   purgatorio: ['Æg brænde i ild for sine synder. Hvad æg GØRE?', 'Egg burn in fire for its sins. What did egg DO?'],
@@ -63,10 +63,8 @@ const FALLBACK = [
   ['Throg sige, det er forkert. Så er det rigtigt.', 'Throg say this is wrong. So it is right.'],
   ['Grog imponeret. Du se stærk ud med den ske.', 'Grog impressed. You look strong with that spoon.'],
 ];
-const BIG = ['Vent. Der være tal over femten. Grog bare læse, hvad der stå.', 'Wait. There is number over fifteen. Grog just read what it say.'];
 const OFFERS = ['Tryk på 🏷️, så browser vise tilbud på vare. Grog kun lede i dine butikker. Du vælge dem nederst. Finde ikke ost? Tage anden ost. Ost være ost.', 'Tap 🏷️ and browser show offers on item. Grog only look in your stores. You choose them at bottom. Not find cheese? Take other cheese. Cheese is cheese.'];
 const STORE_TALK = ['Grog kende REMA. Grog bare ikke kende tal bagefter.', 'Grog know REMA. Grog just not know number after.'];
-const FINISH = ['FÆRDIG! Grog og mad være klar. BAWK!', 'DONE! Grog and food is ready. BAWK!'];
 
 // One comment per step, never the same one twice within a dish.
 function grogisms(r) {
@@ -77,9 +75,4 @@ function grogisms(r) {
     return FALLBACK[f++ % FALLBACK.length];
   });
 }
-// What is said out loud: the step word for word, wrapped in Grog.
-function grogSpeech(r, i, l) {
-  const step = r.steps[i][l], big = (step.match(/\d+/g) || []).some(n => +n > 15);
-  return [i === 0 ? GROG[r.id][l] : '', big ? BIG[l] : '', step, grogisms(r)[i][l], i === r.steps.length - 1 ? FINISH[l] : ''].filter(Boolean).join(' ');
-}
-if (typeof module !== 'undefined') module.exports = { GROG, REACT, FALLBACK, grogisms, grogSpeech };
+if (typeof module !== 'undefined') module.exports = { GROG, REACT, FALLBACK, grogisms };

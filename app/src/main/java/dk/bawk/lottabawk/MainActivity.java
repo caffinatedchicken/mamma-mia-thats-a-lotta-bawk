@@ -83,8 +83,7 @@ public class MainActivity extends Activity {
         try {
             Voice v = pick(tts.getVoices(), wantedLang);
             if (v == null || tts.setVoice(v) != TextToSpeech.SUCCESS) { tts.stop(); noVoice(); return; }
-            tts.setPitch(0.5f); // Grog is a large man
-            tts.setSpeechRate(0.85f);
+            tts.setSpeechRate(0.95f);
             tts.speak(wanted, TextToSpeech.QUEUE_FLUSH, null, "grog");
         } catch (RuntimeException e) {
             noVoice();

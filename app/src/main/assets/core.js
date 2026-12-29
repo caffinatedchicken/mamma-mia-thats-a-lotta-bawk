@@ -36,6 +36,11 @@ const searchWord = i => ['salt', 'peber'].includes(i) ? '' : SEARCH[i] || ING[i]
 // Chain ids as they appear in eTilbudsavis' own filter links.
 const STORES = [['Netto', '9ba51'], ['REMA 1000', '11deC'], ['365discount', 'DWZE1w'], ['Kvickly', 'c1edq']];
 const storeIds = off => STORES.filter(s => !off.includes(s[0])).map(s => s[1]).join(','); // empty = every store
+const CHEESE_JOB = { pecorino: 'hard', parmesan: 'hard', mozzarella: 'melt', burrata: 'fresh', mascarpone: 'cream', feta: 'crumble' };
+function cheeseJobs(r) {
+  return Object.keys(r.ing).filter(i => i in CHEESE_JOB).map(i =>
+    i === 'pecorino' && ['cacio', 'carbonara', 'gricia'].includes(r.id) ? 'sauce' : i === 'mozzarella' && r.id === 'caprese' ? 'fresh' : CHEESE_JOB[i]);
+}
 // Dishes that reuse the most fresh things already in the plan, so half a pack does not go to waste.
 function matches(plan) {
   const have = needs(plan), fresh = i => ['groent', 'koed', 'koel'].includes(ING[i][0]) && !['hvidloeg', 'loeg', 'parmesan', 'smoer'].includes(i);
@@ -43,4 +48,4 @@ function matches(plan) {
     .map(r => ({ r, shared: Object.keys(r.ing).filter(i => i in have && fresh(i)) }))
     .filter(x => x.shared.length).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3);
 }
-if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, STORES, storeIds, FILTERS };
+if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, searchWord, STORES, storeIds, cheeseJobs, FILTERS };

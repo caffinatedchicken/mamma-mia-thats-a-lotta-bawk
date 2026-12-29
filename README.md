@@ -9,7 +9,9 @@ Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk o
 - **Plan og indkøb:** vælg retter og portioner, så lægger appen varerne sammen og sorterer dem efter afdeling i butikken. Det, du nok har i skabet, står for sig.
 - **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød, 💰 Billig, 🗝️ Mindre kendt.
 - **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
-- **Grog i køkkenet:** Grog kommenterer hvert trin og kan læse op med telefonens egen offline-stemme. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
+- **Grog i køkkenet:** Grog kommenterer hvert trin. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
+- **Oplæsning:** trinnene kan læses højt med telefonens egen offline-stemme.
+- **Osten er en ramme, ikke en regel:** hver ret fortæller, hvilken slags ost den har brug for (hård til at rive, ung til at smelte), ikke kun ét bestemt navn.
 - **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). 🌱 søger efter øko. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
 - **Kan du ikke finde det?** Under varen står, hvad du kan tage i et almindeligt dansk supermarked i stedet.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.

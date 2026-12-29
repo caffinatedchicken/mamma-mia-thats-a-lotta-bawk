@@ -72,10 +72,10 @@ const ING = {
 };
 // What to grab in an ordinary Danish supermarket when the Italian original is missing. A leading ! marks a tip rather than a swap.
 const SWAP = {
-  pecorino: ['parmesan, grana padano eller Vesterhavsost', 'parmesan, grana padano or another hard mature cheese'],
-  parmesan: ['grana padano (billigere) eller Vesterhavsost', 'grana padano (cheaper) or another hard mature cheese'],
-  feta: ['helt almindelig feta eller salatost', 'ordinary feta or salad cheese'],
-  mozzarella: ['revet mozzarella fra posen', 'grated mozzarella from a bag'],
+  pecorino: ['!Hård ost til at rive: pecorino, parmesan, grana padano, Vesterhavsost', '!Hard cheese for grating: pecorino, parmesan, grana padano'],
+  parmesan: ['!Hård ost til at rive: grana padano (billigere), parmesan, Vesterhavsost', '!Hard cheese for grating: grana padano (cheaper), parmesan'],
+  feta: ['!Fast, salt ost til at smuldre: feta, salatost, ricotta salata', '!Firm salty cheese for crumbling: feta, salad cheese, ricotta salata'],
+  mozzarella: ['!Ung, mild ost til at smelte: mozzarella, provolone, ung gouda, havarti', '!Young mild cheese for melting: mozzarella, provolone, young gouda, havarti'],
   burrata: ['frisk mozzarella og en skefuld creme fraiche', 'fresh mozzarella and a spoonful of crème fraîche'],
   mascarpone: ['flødeost naturel rørt med lidt piskefløde', 'plain cream cheese loosened with a little cream'],
   pancetta: ['bacon i tern, gerne uden for meget røg', 'diced bacon, not too smoky'],
@@ -100,6 +100,15 @@ const SWAP = {
   rucola: ['babyspinat eller anden grøn salat', 'baby spinach or other green salad'],
   aubergine: ['squash', 'courgette'],
   tomat: ['en dåse flåede tomater', 'a tin of peeled tomatoes'],
+};
+// Cheese is a frame, not a rule: what job does it do in this dish, and how free are you?
+const CHEESE = {
+  sauce: ['Hård og lagret, fintrevet. Her betyder typen noget, for osten ER saucen. Bløde oste og cheddar bliver let fedtede og klumper.', 'Hard and aged, finely grated. The type matters here, because the cheese IS the sauce. Soft cheeses and cheddar easily turn greasy and clump.'],
+  hard: ['Hård og lagret, til at rive. Den er her for smagens skyld, så brug den, du har. En god lagret cheddar går også.', 'Hard and aged, for grating. It is here for flavour, so use what you have. A good mature cheddar works too.'],
+  melt: ['Ung og mild, til at smelte. Mozzarella, provolone, ung gouda eller havarti.', 'Young and mild, for melting. Mozzarella, provolone, young gouda or havarti.'],
+  fresh: ['Frisk og mild, helst fra en pose med lage. Osten er hovedpersonen her, så en skæreost duer ikke.', 'Fresh and mild, ideally packed in brine. The cheese is the star here, so a slicing cheese will not do.'],
+  cream: ['Mild og cremet, til at røre ud. Mascarpone er bedst, flødeost naturel går an.', 'Mild and creamy, for stirring. Mascarpone is best, plain cream cheese will do.'],
+  crumble: ['Fast og salt, til at smuldre over. Feta eller salatost er fint.', 'Firm and salty, for crumbling on top. Feta or salad cheese is fine.'],
 };
 // era: k = classic, n = newer. act = minutes on your feet, tot = total minutes.
 // cheap = mostly pantry, vegetables and eggs. rare = classics seldom seen in Denmark.
@@ -311,4 +320,4 @@ const RECIPES = [
       ['Læg kiks og creme i lag, og slut med creme. Stil den på køl i mindst 4 timer.', 'Layer biscuits and cream, finishing with cream. Chill for at least 4 hours.'],
       ['Sigt kakao over lige før servering. Spis den inden for et døgn eller to.', 'Dust with cocoa just before serving. Eat within a day or two.']] },
 ];
-if (typeof module !== 'undefined') module.exports = { SECTIONS, UNITS, ING, SWAP, RECIPES };
+if (typeof module !== 'undefined') module.exports = { SECTIONS, UNITS, ING, SWAP, CHEESE, RECIPES };

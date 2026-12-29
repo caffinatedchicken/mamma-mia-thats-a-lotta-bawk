@@ -8,17 +8,19 @@ const T = {
   dishes: ['Retter', 'Dishes'], plan: ['Plan', 'Plan'], shop: ['Indkøb', 'Shopping'],
   k: ['Klassisk', 'Classic'], n: ['Nyere', 'Newer'], back: ['🪑 Rygdag', '🪑 Back day'], rain: ['🌧️ Møgvejr', '🌧️ Foul weather'], fast: ['⚡ Højst 30 min', '⚡ 30 min or less'], veg: ['🥬 Uden kød', '🥬 No meat'],
   cheap: ['💰 Billig', '💰 Cheap'], rare: ['🗝️ Mindre kendt', '🗝️ Lesser known'], oko: ['🌱 Søg efter øko', '🌱 Search for organic'],
-  pick: ['🐔 Lad hønen bestemme', '🐔 Let the hen decide'], none: ['Hønen fandt ingen retter. Fjern et filter.', 'The hen found nothing. Remove a filter.'],
+  pick: ['🤌 Spørg Donen', '🤌 Ask the Don'], none: ['Hønen fandt ingen retter. Fjern et filter.', 'The hen found nothing. Remove a filter.'],
   stand: ['på benene', 'on your feet'], total: ['i alt', 'in total'], freeze: ['❄️ Kan fryses', '❄️ Freezes well'],
   portion: ['portion', 'portion'], portions: ['portioner', 'portions'], add: ['Læg i planen', 'Add to plan'], inplan: ['✓ I planen. Fjern', '✓ In the plan. Remove'],
   need: ['Du skal bruge', 'You need'], how: ['Sådan gør du', 'Method'], cook: ['👩‍🍳 Lav den nu, ét trin ad gangen', '👩‍🍳 Cook it, one step at a time'],
-  hear: ['🔊 Lad Grog læse op', '🔊 Let Grog read aloud'], hush: ['🔇 Ti stille, Grog', '🔇 Quiet, Grog'], again: ['🔁 Igen', '🔁 Again'], grogOff: ['Send Grog ud af køkkenet', 'Send Grog out of the kitchen'], grogOn: ['💪 Luk Grog ind i køkkenet', '💪 Let Grog into the kitchen'],
+  hear: ['🔊 Læs op', '🔊 Read aloud'], hush: ['🔇 Stop oplæsning', '🔇 Stop reading'], again: ['🔁 Igen', '🔁 Again'], grogOff: ['Send Grog ud af køkkenet', 'Send Grog out of the kitchen'], grogOn: ['💪 Luk Grog ind i køkkenet', '💪 Let Grog into the kitchen'],
   taste: ['efter smag', 'to taste'], back2: ['Tilbage', 'Back'], next: ['Næste', 'Next'], done: ['Færdig. BAWK!', 'Done. BAWK!'], step: ['Trin', 'Step'],
   emptyPlan: ['Planen er tom. Vælg en ret, så regner hønen indkøbslisten ud.', 'The plan is empty. Pick a dish and the hen works out the shopping list.'],
   emptyShop: ['Ingen varer endnu. Læg en ret i planen, eller skriv en vare herunder.', 'Nothing here yet. Add a dish to the plan, or type an item below.'],
   find: ['Find en ret', 'Find a dish'], made: ['Fjern fra planen', 'Remove from plan'], goShop: ['Se indkøbslisten', 'See the shopping list'],
   reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
   own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
+  cheese: ['🧀 Osten', '🧀 The cheese'], frame: ['Forslag, ikke en lov.', 'A suggestion, not a law.'],
+  fresh: ['Frisk og mild, helst i lage. Ikke skæreost, den skal bruges i caprese', 'Fresh and mild, ideally in brine. Not a slicing cheese, it is for the caprese'],
   or: ['Ellers:', 'Or:'],
   offer: ['Se tilbud på', 'See offers on'],
   stores: ['🏷️ Se tilbud i', '🏷️ See offers in'], anyStore: ['Ingen valgt: så viser vi alle butikker.', 'None chosen: all stores are shown.'],
@@ -39,7 +41,9 @@ const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><
 const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
 
 const grog = s => S.grog ? `<div class="grog"><i>💪</i><span><b>Grog:</b> ${s}</span></div>` : '';
-const swap = i => SWAP[i] ? `<small class="swap">${SWAP[i][L()][0] === '!' ? SWAP[i][L()].slice(1) : `${t('or')} ${SWAP[i][L()]}`}</small>` : '';
+// Caprese needs the real fresh kind; everywhere else mozzarella is only there to melt.
+const rawMozzarella = i => i === 'mozzarella' && (open ? open === 'caprese' : 'caprese' in S.plan);
+const swap = i => rawMozzarella(i) ? `<small class="swap">${t('fresh')}</small>` : SWAP[i] ? `<small class="swap">${SWAP[i][L()][0] === '!' ? SWAP[i][L()].slice(1) : `${t('or')} ${SWAP[i][L()]}`}</small>` : '';
 const tag = w => w ? `<button class="tag" data-do="offer" data-v="${esc(w)}" aria-label="${t('offer')} ${esc(w)}">🏷️</button>` : '';
 const V = {
   dishes() {
@@ -51,14 +55,14 @@ const V = {
     const r = byId(open), n = count(open);
     return `<p>${r.note[L()]}</p>${grog(GROG[r.id][L()])}<p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
       ${stepper(open)}<button class="big ${open in S.plan ? 'alt' : ''}" data-do="toggle" data-v="${open}">${t(open in S.plan ? 'inplan' : 'add')}</button>
-      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}${swap(i)}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>
+      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}${swap(i)}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>${cheeseJobs(r).length ? `<h2>${t('cheese')}</h2>${cheeseJobs(r).map(c => `<p>${CHEESE[c][L()]}</p>`).join('')}<p class="dim small">${t('frame')}</p>` : ''}
       <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>
       <button class="quiet" style="padding:0" data-do="grog">${t(S.grog ? 'grogOff' : 'grogOn')}</button>`;
   },
   cook() {
     const r = byId(open), last = cookAt === r.steps.length - 1;
     return `<div class="cook"><span class="dim">${t('step')} ${cookAt + 1} / ${r.steps.length}</span><p>${r.steps[cookAt][L()]}</p>${grog(grogisms(r)[cookAt][L()])}
-      ${S.grog ? `<div><button class="big alt" data-do="voice">${t(S.voice ? 'hush' : 'hear')}</button>${S.voice ? `<button class="big alt" data-do="again">${t('again')}</button>` : ''}</div>` : ''}
+      <div><button class="big alt" data-do="voice">${t(S.voice ? 'hush' : 'hear')}</button>${S.voice ? `<button class="big alt" data-do="again">${t('again')}</button>` : ''}</div>
       <div><button class="big alt" data-do="back">${t('back2')}</button><button class="big" data-do="next">${t(last ? 'done' : 'next')}</button></div></div>`;
   },
   plan() {
@@ -86,14 +90,14 @@ const V = {
   },
 };
 
-// Grog speaks when the step changes, and shuts up as soon as you leave the stove.
+// Reads the step when it changes, and stops as soon as you leave the stove.
 let said = '';
 function talk(cooking) {
-  const line = cooking && S.grog && S.voice ? grogSpeech(byId(open), cookAt, L()) : '';
+  const line = cooking && S.voice ? byId(open).steps[cookAt][L()] : '';
   if (line === said) return;
   said = line;
   if (B) line ? B.say(line, S.lang) : B.hush();
-  else if (window.speechSynthesis) { speechSynthesis.cancel(); if (line) { const u = new SpeechSynthesisUtterance(line); u.lang = S.lang; u.pitch = .5; u.rate = .85; speechSynthesis.speak(u); } }
+  else if (window.speechSynthesis) { speechSynthesis.cancel(); if (line) { const u = new SpeechSynthesisUtterance(line); u.lang = S.lang; u.rate = .95; speechSynthesis.speak(u); } }
 }
 function render(top) {
   const view = cookAt >= 0 ? 'cook' : open ? 'recipe' : tab, y = $('main').scrollTop;
