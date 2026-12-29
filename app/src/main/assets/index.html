@@ -62,8 +62,13 @@ ol li:before{content:counter(s);position:absolute;left:0;font-weight:800;color:v
 .line .tag{width:56px;flex:none;border-left:1px solid var(--line);font-size:20px}
 .group>.line:last-child{border-bottom:0}
 .swap{display:block;font-size:14px;line-height:1.35;color:var(--dim);font-weight:400}
-.tick[aria-checked=true] .swap{display:none}
 .hero{display:block;width:100%;aspect-ratio:900/574;max-height:260px;object-fit:cover;object-position:50% 40%;border-radius:12px;margin-bottom:14px}
+.line .tag{font-weight:700;color:var(--dim)}
+.line .tag[aria-expanded=true]{background:var(--soft);color:var(--ink)}
+.panel{background:var(--soft);padding:10px 12px;border-bottom:1px solid var(--line)}
+.panel .swap{font-size:16px;color:var(--ink)}
+.panel .big{margin:8px 0 2px}
+.chips .plain{border-color:transparent;background:none;color:var(--dim)}
 </style></head>
 <body>
 <header id="top"></header><main id="main"></main><nav id="nav"></nav>

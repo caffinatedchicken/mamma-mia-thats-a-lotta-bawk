@@ -22,7 +22,7 @@ const T = {
   cheese: ['🧀 Osten', '🧀 The cheese'], frame: ['Forslag, ikke en lov.', 'A suggestion, not a law.'],
   fresh: ['Frisk og mild, helst i lage. Ikke skæreost, den skal bruges i caprese', 'Fresh and mild, ideally in brine. Not a slicing cheese, it is for the caprese'],
   or: ['Ellers:', 'Or:'],
-  offer: ['Se tilbud på', 'See offers on'],
+  offer: ['🏷️ Se tilbud på', '🏷️ See offers on'], help: ['Hjælp til', 'Help with'], more: ['Flere…', 'More…'], fewer: ['Færre', 'Fewer'],
   stores: ['🏷️ Se tilbud i', '🏷️ See offers in'], anyStore: ['Ingen valgt: så viser vi alle butikker.', 'None chosen: all stores are shown.'],
   share: ['Send listen', 'Send the list'], wipe: ['Ryd listen og planen', 'Clear the list and plan'], sure: ['Sikker? Tryk igen for at rydde alt', 'Sure? Tap again to clear everything'],
 };
@@ -33,7 +33,7 @@ const pcs = n => `${n} ${t(n === 1 ? 'portion' : 'portions')}`;
 const mins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} ${L() ? 'h' : 't'}${m % 60 ? ` ${m % 60} min` : ''}`;
 const $ = id => document.getElementById(id);
 
-let tab = 'dishes', open = null, cookAt = -1, filters = [], portions = {}, wipe = false;
+let tab = 'dishes', open = null, cookAt = -1, filters = [], more = false, helpFor = '', portions = {}, wipe = false;
 const count = id => S.plan[id] || portions[id] || byId(id).def;
 
 const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><i>${r.icon}</i><span><b>${r.name[L()]}</b>
@@ -44,18 +44,20 @@ const grog = s => S.grog ? `<div class="grog"><i>💪</i><span><b>Grog:</b> ${s}
 // Caprese needs the real fresh kind; everywhere else mozzarella is only there to melt.
 const rawMozzarella = i => i === 'mozzarella' && (open ? open === 'caprese' : 'caprese' in S.plan);
 const swap = i => rawMozzarella(i) ? `<small class="swap">${t('fresh')}</small>` : SWAP[i] ? `<small class="swap">${SWAP[i][L()][0] === '!' ? SWAP[i][L()].slice(1) : `${t('or')} ${SWAP[i][L()]}`}</small>` : '';
-const tag = w => w ? `<button class="tag" data-do="offer" data-v="${esc(w)}" aria-label="${t('offer')} ${esc(w)}">🏷️</button>` : '';
+// One quiet button per item; everything you only need now and then lives behind it.
+const help = (id, w) => w ? `<button class="tag" data-do="help" data-v="${esc(id)}" aria-expanded="${helpFor === id}" aria-label="${t('help')} ${esc(w)}">?</button>` : '';
+const panel = (id, w, hint) => helpFor === id ? `<div class="panel">${hint}<button class="big" data-do="offer" data-v="${esc(w)}">${t('offer')} ${esc(w)}</button></div>` : '';
 const V = {
   dishes() {
     const list = filterRecipes(filters);
-    return `${filters.length ? '' : '<img class="hero" src="kok.webp" alt="">'}<div class="chips">${['k', 'n', 'rare', 'cheap', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
+    return `${filters.length ? '' : '<img class="hero" src="kok.webp" alt="">'}<div class="chips">${['cheap', 'back', 'rain', 'veg'].concat(['fast', 'k', 'rare', 'n'].filter(f => more || filters.includes(f))).map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}<button class="plain" data-do="filters" aria-expanded="${more}">${t(more ? 'fewer' : 'more')}</button></div>
       ${list.length ? `<button class="big alt" data-do="pick">${t('pick')}</button>` + list.map(r => card(r)).join('') : `<p>${t('none')}</p>`}`;
   },
   recipe() {
     const r = byId(open), n = count(open);
     return `<p>${r.note[L()]}</p>${grog(GROG[r.id][L()])}<p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
       ${stepper(open)}<button class="big ${open in S.plan ? 'alt' : ''}" data-do="toggle" data-v="${open}">${t(open in S.plan ? 'inplan' : 'add')}</button>
-      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}${swap(i)}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>${cheeseJobs(r).length ? `<h2>${t('cheese')}</h2>${cheeseJobs(r).map(c => `<p>${CHEESE[c][L()]}</p>`).join('')}<p class="dim small">${t('frame')}</p>` : ''}
+      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}${i in CHEESE_JOB ? '' : swap(i)}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>${cheeseJobs(r).length ? `<h2>${t('cheese')}</h2>${cheeseJobs(r).map(c => `<p>${CHEESE[c][L()]}</p>`).join('')}<p class="dim small">${t('frame')}</p>` : ''}
       <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>
       <button class="quiet" style="padding:0" data-do="grog">${t(S.grog ? 'grogOff' : 'grogOn')}</button>`;
   },
@@ -76,12 +78,12 @@ const V = {
   },
   shop() {
     const need = needs(S.plan), ids = Object.keys(need);
-    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}${swap(i)}</span>${a ? `<em>${a}</em>` : ''}</button>${tag(searchWord(i))}</div>`; };
-    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>${tag(x.t)}</div>`).join('')}</div>` : '';
+    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<div class="line"><button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>${help(i, searchWord(i))}</div>${panel(i, searchWord(i), swap(i))}`; };
+    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<div class="line"><button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>${help('own' + i, x.t)}</div>${panel('own' + i, x.t, '')}`).join('')}</div>` : '';
     const left = ids.filter(i => ING[i][0] !== 'skab' && !isTicked(S.ticks, i, need[i])).length + S.extra.filter(x => !x.done).length;
     const any = ids.length + S.extra.length;
     const secs = SECTIONS.map(([k, e, ...n]) => { const l = ids.filter(i => ING[i][0] === k); return l.length ? `<h2>${e} ${n[L()]}</h2><div class="group">${l.map(item).join('')}</div>` : ''; });
-    return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>${any ? grog(OFFERS[L()]) : ''}
+    return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>
       ${secs.slice(0, 4).join('')}${own}
       <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
       ${secs[4]}
@@ -115,7 +117,7 @@ function goBack() { // true if handled inside the app; also called by Android's 
   if (cookAt > 0) cookAt--; else if (cookAt === 0) cookAt = -1; else if (open) open = null; else if (tab !== 'dishes') tab = 'dishes'; else return false;
   render(true); return true;
 }
-function setTab(v) { tab = v; open = null; cookAt = -1; render(true); }
+function setTab(v) { helpFor = ''; tab = v; open = null; cookAt = -1; render(true); }
 function bump(id, d) { const n = Math.min(12, Math.max(1, count(id) + d)); portions[id] = n; if (id in S.plan) S.plan[id] = n; }
 function listText() {
   const need = needs(S.plan), out = [];
@@ -129,6 +131,7 @@ function listText() {
 const DO = {
   tab: setTab, back: goBack, lang() { S.lang = L() ? 'da' : 'en'; },
   filter(v) { if (filters.includes(v)) filters = filters.filter(f => f !== v); else filters = filters.filter(f => !(v === 'k' && f === 'n') && !(v === 'n' && f === 'k')).concat(v); },
+  filters() { more = !more; }, help(v) { helpFor = helpFor === v ? '' : v; },
   pick() { const l = filterRecipes(filters); open = l[Math.floor(Math.random() * l.length)].id; return 1; },
   open(v) { open = v; return 1; },
   toggle(v) { if (v in S.plan) delete S.plan[v]; else S.plan[v] = count(v); },

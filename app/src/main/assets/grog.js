@@ -63,7 +63,6 @@ const FALLBACK = [
   ['Throg sige, det er forkert. Så er det rigtigt.', 'Throg say this is wrong. So it is right.'],
   ['Grog imponeret. Du se stærk ud med den ske.', 'Grog impressed. You look strong with that spoon.'],
 ];
-const OFFERS = ['Tryk på 🏷️, så browser vise tilbud på vare. Grog kun lede i dine butikker. Du vælge dem nederst. Finde ikke ost? Tage anden ost. Ost være ost.', 'Tap 🏷️ and browser show offers on item. Grog only look in your stores. You choose them at bottom. Not find cheese? Take other cheese. Cheese is cheese.'];
 const STORE_TALK = ['Grog kende REMA. Grog bare ikke kende tal bagefter.', 'Grog know REMA. Grog just not know number after.'];
 
 // One comment per step, never the same one twice within a dish.

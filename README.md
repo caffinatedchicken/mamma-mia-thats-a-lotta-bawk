@@ -12,8 +12,8 @@ Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk o
 - **Grog i køkkenet:** Grog kommenterer hvert trin. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
 - **Oplæsning:** trinnene kan læses højt med telefonens egen offline-stemme.
 - **Osten er en ramme, ikke en regel:** hver ret fortæller, hvilken slags ost den har brug for (hård til at rive, ung til at smelte), ikke kun ét bestemt navn.
-- **Tilbud:** 🏷️ ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). 🌱 søger efter øko. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
-- **Kan du ikke finde det?** Under varen står, hvad du kan tage i et almindeligt dansk supermarked i stedet.
+- **Tilbud:** 🏷️ under ? ud for en vare åbner telefonens browser med en søgning på eTilbudsavis, kun i de butikker, du vælger (Netto, REMA 1000, 365discount, Kvickly). 🌱 søger efter øko. Appen går ikke selv på nettet, men eTilbudsavis ser det ord, du slår op.
+- **Kan du ikke finde det?** Tryk på ? ud for varen, og se, hvad du kan tage i et almindeligt dansk supermarked i stedet.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.
 - **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
 
