@@ -1,0 +1,22 @@
+# Mamma mia, that's a lotta bawk! 🐔🍝
+
+Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk og engelsk, uden konto, reklamer og internet.
+*Italian recipes and a pocket shopping list for Android. Danish and English. No account, no ads, no internet.*
+
+- **17 retter:** 11 klassikere og 6 nyere, med trin i stort format, ét ad gangen.
+- **Plan og indkøb:** vælg retter og portioner, så lægger appen varerne sammen og sorterer dem efter afdeling i butikken. Det, du nok har i skabet, står for sig.
+- **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød.
+- **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
+- **Ingen vin i maden:** alle retter er skrevet uden alkohol.
+- **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
+
+## Hent
+APK'en ligger under **Releases** og på grenen `apk`. Det er en testudgave, signeret med en testnøgle uden for GitHub.
+
+## Kendte grænser
+- Tider og mængder er vejledende. Retterne er ikke prøvekogt af Kollektivet endnu.
+- "Uden kød" er ikke det samme som vegetarisk: ægte parmesan og pecorino er lavet med osteløbe.
+- Der er ingen opdateringsknap, for den ville kræve internettilladelse.
+
+## Licens
+GPLv3, se `LICENSE`.

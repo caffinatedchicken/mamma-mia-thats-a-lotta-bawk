@@ -1,0 +1,40 @@
+// Pure logic, no screen: easy to test in node.
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./data.js'));
+const byId = id => RECIPES.find(r => r.id === id);
+const LOW_ACT = 15; // "back day": at most this many minutes on your feet
+const FILTERS = {
+  k: r => r.era === 'k', n: r => r.era === 'n',
+  back: r => r.act <= LOW_ACT, rain: r => !!r.rain, fast: r => r.tot <= 30, veg: r => !!r.veg,
+};
+const filterRecipes = keys => RECIPES.filter(r => keys.every(k => FILTERS[k](r)));
+
+// plan: {recipeId: portions} -> {ingredientId: amount}
+function needs(plan) {
+  const out = {};
+  for (const [id, n] of Object.entries(plan)) {
+    const r = byId(id); if (!r) continue;
+    for (const [i, a] of Object.entries(r.ing)) out[i] = (out[i] || 0) + a * n;
+  }
+  return out;
+}
+// Ticked stays ticked only while the ticked amount still covers the need.
+const isTicked = (ticks, id, amount) => id in ticks && ticks[id] + 1e-6 >= amount;
+
+function fmt(id, amount, lang, shop) {
+  if (!amount) return '';
+  const u = ING[id][1], l = lang === 'da' ? 0 : 1;
+  let v;
+  if (u === 'g' || u === 'ml') v = amount < 20 ? Math.round(amount) : Math.ceil(amount / 5 - 1e-6) * 5;
+  else if (shop && ['stk', 'ds', 'bdt', 'fed'].includes(u)) v = Math.ceil(amount - 1e-6);
+  else v = Math.max(.25, Math.round(amount * 4) / 4);
+  const whole = Math.floor(v), frac = { .25: '¼', .5: '½', .75: '¾' }[v - whole] || '';
+  return `${whole || !frac ? whole : ''}${frac} ${UNITS[u][l]}`.trim();
+}
+// Dishes that reuse the most fresh things already in the plan, so half a pack does not go to waste.
+function matches(plan) {
+  const have = needs(plan), fresh = i => ['groent', 'koed', 'koel'].includes(ING[i][0]) && !['hvidloeg', 'loeg', 'parmesan', 'smoer'].includes(i);
+  return RECIPES.filter(r => !(r.id in plan))
+    .map(r => ({ r, shared: Object.keys(r.ing).filter(i => i in have && fresh(i)) }))
+    .filter(x => x.shared.length).sort((a, b) => b.shared.length - a.shared.length).slice(0, 3);
+}
+if (typeof module !== 'undefined') module.exports = { byId, filterRecipes, needs, isTicked, fmt, matches, FILTERS };

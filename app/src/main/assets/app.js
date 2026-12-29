@@ -1,0 +1,131 @@
+// Screens. Window.Bawk is the Android bridge; in a browser we fall back to localStorage.
+const B = window.Bawk;
+const load = () => { try { return JSON.parse((B ? B.load() : localStorage.getItem('lottabawk')) || '{}') || {}; } catch (e) { return {}; } };
+const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [] }, load());
+const save = () => { const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
+
+const T = {
+  dishes: ['Retter', 'Dishes'], plan: ['Plan', 'Plan'], shop: ['Indkøb', 'Shopping'],
+  k: ['Klassisk', 'Classic'], n: ['Nyere', 'Newer'], back: ['🪑 Rygdag', '🪑 Back day'], rain: ['🌧️ Møgvejr', '🌧️ Foul weather'], fast: ['⚡ Højst 30 min', '⚡ 30 min or less'], veg: ['🥬 Uden kød', '🥬 No meat'],
+  pick: ['🐔 Lad hønen bestemme', '🐔 Let the hen decide'], none: ['Hønen fandt ingen retter. Fjern et filter.', 'The hen found nothing. Remove a filter.'],
+  stand: ['på benene', 'on your feet'], total: ['i alt', 'in total'], freeze: ['❄️ Kan fryses', '❄️ Freezes well'],
+  portion: ['portion', 'portion'], portions: ['portioner', 'portions'], add: ['Læg i planen', 'Add to plan'], inplan: ['✓ I planen. Fjern', '✓ In the plan. Remove'],
+  need: ['Du skal bruge', 'You need'], how: ['Sådan gør du', 'Method'], cook: ['👩‍🍳 Lav den nu, ét trin ad gangen', '👩‍🍳 Cook it, one step at a time'],
+  taste: ['efter smag', 'to taste'], back2: ['Tilbage', 'Back'], next: ['Næste', 'Next'], done: ['Færdig. BAWK!', 'Done. BAWK!'], step: ['Trin', 'Step'],
+  emptyPlan: ['Planen er tom. Vælg en ret, så regner hønen indkøbslisten ud.', 'The plan is empty. Pick a dish and the hen works out the shopping list.'],
+  emptyShop: ['Ingen varer endnu. Læg en ret i planen, eller skriv en vare herunder.', 'Nothing here yet. Add a dish to the plan, or type an item below.'],
+  find: ['Find en ret', 'Find a dish'], made: ['Fjern fra planen', 'Remove from plan'], goShop: ['Se indkøbslisten', 'See the shopping list'],
+  reuse: ['Bruger noget af det samme', 'Uses some of the same things'], shares: ['Deler', 'Shares'],
+  own: ['Andre varer', 'Other items'], type: ['Tilføj en vare', 'Add an item'], left: ['varer tilbage', 'items left'], left1: ['vare tilbage', 'item left'], all: ['Alt er i kurven. BAWK!', 'All in the basket. BAWK!'],
+  share: ['Send listen', 'Send the list'], wipe: ['Ryd listen og planen', 'Clear the list and plan'], sure: ['Sikker? Tryk igen for at rydde alt', 'Sure? Tap again to clear everything'],
+};
+const L = () => S.lang === 'da' ? 0 : 1;
+const t = k => T[k][L()];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pcs = n => `${n} ${t(n === 1 ? 'portion' : 'portions')}`;
+const mins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} ${L() ? 'h' : 't'}${m % 60 ? ` ${m % 60} min` : ''}`;
+const $ = id => document.getElementById(id);
+
+let tab = 'dishes', open = null, cookAt = -1, filters = [], portions = {}, wipe = false;
+const count = id => S.plan[id] || portions[id] || byId(id).def;
+
+const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><i>${r.icon}</i><span><b>${r.name[L()]}</b>
+  <span class="dim small">${sub || `${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}`}</span></span></button>`;
+const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
+
+const V = {
+  dishes() {
+    const list = filterRecipes(filters);
+    return `<div class="chips">${['k', 'n', 'back', 'rain', 'fast', 'veg'].map(f => `<button data-do="filter" data-v="${f}" aria-pressed="${filters.includes(f)}">${t(f)}</button>`).join('')}</div>
+      ${list.length ? `<button class="big alt" data-do="pick">${t('pick')}</button>` + list.map(r => card(r)).join('') : `<p>${t('none')}</p>`}`;
+  },
+  recipe() {
+    const r = byId(open), n = count(open);
+    return `<p>${r.note[L()]}</p><p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
+      ${stepper(open)}<button class="big ${open in S.plan ? 'alt' : ''}" data-do="toggle" data-v="${open}">${t(open in S.plan ? 'inplan' : 'add')}</button>
+      <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>
+      <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>`;
+  },
+  cook() {
+    const r = byId(open), last = cookAt === r.steps.length - 1;
+    return `<div class="cook"><span class="dim">${t('step')} ${cookAt + 1} / ${r.steps.length}</span><p>${r.steps[cookAt][L()]}</p>
+      <div style="display:flex"><button class="big alt" data-do="back">${t('back2')}</button><button class="big" data-do="next">${t(last ? 'done' : 'next')}</button></div></div>`;
+  },
+  plan() {
+    const ids = Object.keys(S.plan).filter(byId);
+    if (!ids.length) return `<p>${t('emptyPlan')}</p><button class="big" data-do="tab" data-v="dishes">${t('find')}</button>`;
+    const m = matches(S.plan);
+    return ids.map(id => `<div class="row"><button class="link" data-do="open" data-v="${id}">${byId(id).icon} ${byId(id).name[L()]}</button>
+      <div>${stepper(id)}<button class="quiet" data-do="toggle" data-v="${id}">${t('made')}</button></div></div>`).join('')
+      + `<button class="big" data-do="tab" data-v="shop">${t('goShop')}</button>`
+      + (m.length ? `<h2>${t('reuse')}</h2>${m.map(x => card(x.r, `${t('shares')}: ${x.shared.map(i => ING[i][2 + L()].toLowerCase()).join(', ')}`)).join('')}` : '');
+  },
+  shop() {
+    const need = needs(S.plan), ids = Object.keys(need);
+    const item = i => { const a = fmt(i, need[i], S.lang, true); return `<button class="tick" role="checkbox" aria-checked="${isTicked(S.ticks, i, need[i])}" data-do="tick" data-v="${i}"><span>${ING[i][2 + L()]}</span>${a ? `<em>${a}</em>` : ''}</button>`; };
+    const own = S.extra.length ? `<h2>🐔 ${t('own')}</h2><div class="group">${S.extra.map((x, i) => `<button class="tick" role="checkbox" aria-checked="${!!x.done}" data-do="own" data-v="${i}"><span>${esc(x.t)}</span></button>`).join('')}</div>` : '';
+    const left = ids.filter(i => ING[i][0] !== 'skab' && !isTicked(S.ticks, i, need[i])).length + S.extra.filter(x => !x.done).length;
+    const any = ids.length + S.extra.length;
+    const secs = SECTIONS.map(([k, e, ...n]) => { const l = ids.filter(i => ING[i][0] === k); return l.length ? `<h2>${e} ${n[L()]}</h2><div class="group">${l.map(item).join('')}</div>` : ''; });
+    return `<p>${any ? `<b>${left ? `${left} ${t(left === 1 ? 'left1' : 'left')}` : t('all')}</b>` : t('emptyShop')}</p>
+      ${secs.slice(0, 4).join('')}${own}
+      <form class="add" id="addform"><input id="newitem" maxlength="80" autocomplete="off" aria-label="${t('type')}" placeholder="${t('type')}"><button aria-label="${t('type')}">+</button></form>
+      ${secs[4]}
+      ${any ? `<button class="big alt" data-do="share">${t('share')}</button><button class="big alt" style="color:var(--tom)" data-do="wipe">${t(wipe ? 'sure' : 'wipe')}</button>` : ''}`;
+  },
+};
+
+function render(top) {
+  const view = cookAt >= 0 ? 'cook' : open ? 'recipe' : tab, y = $('main').scrollTop;
+  document.documentElement.lang = S.lang;
+  $('top').innerHTML = `<h1>${open ? byId(open).name[L()] : view === 'dishes' ? 'Mamma mia, that’s a lotta bawk!' : t(tab)}</h1>`
+    + (open ? `<button data-do="back">${t('back2')}</button>` : `<button data-do="lang">${L() ? 'Dansk' : 'English'}</button>`);
+  $('main').innerHTML = V[view]();
+  $('nav').innerHTML = [['dishes', '🍝'], ['plan', '📋'], ['shop', '🛒']].map(([k, e]) => `<button data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><b>${e}</b>${t(k)}</button>`).join('');
+  $('nav').style.display = view === 'cook' ? 'none' : '';
+  $('main').scrollTop = top ? 0 : y;
+  if (B) B.keepOn(view === 'cook' || view === 'shop');
+}
+function goBack() { // true if handled inside the app; also called by Android's back button
+  if (cookAt > 0) cookAt--; else if (cookAt === 0) cookAt = -1; else if (open) open = null; else if (tab !== 'dishes') tab = 'dishes'; else return false;
+  render(true); return true;
+}
+function setTab(v) { tab = v; open = null; cookAt = -1; render(true); }
+function bump(id, d) { const n = Math.min(12, Math.max(1, count(id) + d)); portions[id] = n; if (id in S.plan) S.plan[id] = n; }
+function listText() {
+  const need = needs(S.plan), out = [];
+  for (const [k, e, ...n] of SECTIONS) {
+    const l = Object.keys(need).filter(i => ING[i][0] === k && !isTicked(S.ticks, i, need[i]));
+    if (l.length) out.push(`${e} ${n[L()]}`, ...l.map(i => `- ${ING[i][2 + L()]} ${fmt(i, need[i], S.lang, true)}`.trim()), '');
+  }
+  const own = S.extra.filter(x => !x.done); if (own.length) out.push(`🐔 ${t('own')}`, ...own.map(x => `- ${x.t}`));
+  return out.join('\n').trim();
+}
+const DO = {
+  tab: setTab, back: goBack, lang() { S.lang = L() ? 'da' : 'en'; },
+  filter(v) { if (filters.includes(v)) filters = filters.filter(f => f !== v); else filters = filters.filter(f => !(v === 'k' && f === 'n') && !(v === 'n' && f === 'k')).concat(v); },
+  pick() { const l = filterRecipes(filters); open = l[Math.floor(Math.random() * l.length)].id; return 1; },
+  open(v) { open = v; return 1; },
+  toggle(v) { if (v in S.plan) delete S.plan[v]; else S.plan[v] = count(v); },
+  less(v) { bump(v, -1); }, more(v) { bump(v, 1); },
+  cook() { cookAt = 0; return 1; },
+  next() { if (cookAt < byId(open).steps.length - 1) cookAt++; else cookAt = -1; return 1; },
+  tick(v) { const a = needs(S.plan)[v]; if (isTicked(S.ticks, v, a)) delete S.ticks[v]; else S.ticks[v] = a; },
+  own(v) { S.extra[v].done = !S.extra[v].done; },
+  share() { const s = listText(); if (B) B.share(s); else if (navigator.share) navigator.share({ text: s }).catch(() => {}); },
+  wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; wipe = false; return 1; } wipe = true; },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const a = b.dataset.do; if (a !== 'wipe') wipe = false;
+  const top = DO[a](b.dataset.v); save();
+  if (a !== 'tab' && a !== 'back') render(top === 1);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const v = $('newitem').value.trim(); if (!v) return;
+  S.extra.push({ t: v, done: false }); save(); render(); $('newitem').focus();
+});
+// Straight to the list if a shopping trip is under way (something ticked, something left) or via the icon shortcut.
+const n0 = needs(S.plan), k0 = Object.keys(n0).filter(i => ING[i][0] !== 'skab');
+if (location.hash === '#shop' || (k0.some(i => isTicked(S.ticks, i, n0[i])) && k0.some(i => !isTicked(S.ticks, i, n0[i])))) tab = 'shop';
+render(true);

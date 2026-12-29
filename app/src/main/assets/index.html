@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mamma mia, that's a lotta bawk!</title>
+<style>
+:root{--bg:#eef2e8;--card:#fff;--ink:#1c261a;--dim:#566351;--line:#d3dccb;--basil:#22552e;--onbasil:#fff;--tom:#b92d1b;--soft:#dfe9d6;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#11170f;--card:#1b2318;--ink:#ebf1e6;--dim:#a5b39e;--line:#32402d;--basil:#1d4727;--tom:#ff8a75;--soft:#263322}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.45 system-ui,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+header{background:var(--basil);color:var(--onbasil);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;min-height:60px}
+header h1{font-size:21px;margin:0;flex:1;line-height:1.2;overflow-wrap:anywhere}
+header button{padding:0 12px;font-weight:600}
+main{flex:1;overflow-y:auto;padding:14px 16px 28px;width:100%;max-width:640px;margin:0 auto}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;min-height:60px;font-size:14px;line-height:1.3;color:var(--dim)}
+nav button b{display:block;font-size:21px;font-weight:400}
+nav button[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--tom)}
+h2{font-size:18px;margin:22px 0 8px}
+p{margin:8px 0}.dim{color:var(--dim)}.small{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--basil);color:var(--onbasil);border-color:var(--basil)}
+.dish{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.dish>i{font-style:normal;font-size:30px;width:38px;text-align:center}
+.dish>span{flex:1}.dish b{display:block}
+.big{display:block;width:100%;border-radius:12px;background:var(--basil);color:var(--onbasil);font-weight:700;padding:12px;min-height:56px;margin:10px 0}
+.big.alt{background:var(--soft);color:var(--ink)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:48px;border-radius:12px;background:var(--soft);font-size:24px;font-weight:700}
+.step span{min-width:92px;text-align:center;font-weight:600}
+ul,ol{margin:0;padding:0;list-style:none}
+.ing li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ing li span:first-child{flex:1}.ing li span:last-child{font-weight:600;text-align:right}
+ol{counter-reset:s}ol li{counter-increment:s;padding:8px 0 8px 36px;position:relative}
+ol li:before{content:counter(s);position:absolute;left:0;font-weight:800;color:var(--tom);font-size:20px;line-height:1.3}
+.tick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:56px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);font-size:18px}
+.tick:before{content:"";flex:none;width:26px;height:26px;border:2px solid var(--dim);border-radius:7px}
+.tick span{flex:1;overflow-wrap:anywhere}.tick em{font-style:normal;font-weight:700}
+.tick[aria-checked=true]{opacity:.6}.tick[aria-checked=true] span{text-decoration:line-through}
+.tick[aria-checked=true]:before{content:"✓";background:var(--basil);border-color:var(--basil);color:#fff;text-align:center;line-height:22px;font-weight:800}
+.group{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.group>:last-child{border-bottom:0}
+.add{display:flex;gap:8px;margin:14px 0}
+.add input{flex:1;min-width:0;min-height:52px;border:1px solid var(--dim);border-radius:12px;background:var(--card);padding:0 14px}
+.add button{width:56px;border-radius:12px;background:var(--basil);color:#fff;font-size:26px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.row>div{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.link{padding:0;font-weight:700;text-align:left}
+.quiet{padding:0 12px;color:var(--tom);font-weight:600}
+.cook{display:flex;flex-direction:column;min-height:100%}
+.cook p{font-size:25px;line-height:1.4;flex:1;margin:18px 0}
+.cook div{display:flex;gap:10px}
+</style></head>
+<body>
+<header id="top"></header><main id="main"></main><nav id="nav"></nav>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
