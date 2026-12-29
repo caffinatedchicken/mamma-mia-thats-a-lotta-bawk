@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -12,6 +14,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
+import java.util.Set;
 
 /** A thin shell: the screens live in assets/, and everything is stored on the phone. */
 public class MainActivity extends Activity {
@@ -52,7 +56,68 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("goBack()", r -> { if (!"true".equals(r)) finish(); });
     }
 
+    // Everything about the voice runs on the main thread.
+    private TextToSpeech tts;
+    private boolean ready;
+    private String wanted, wantedLang;
+
+    void say(String text, String lang) {
+        wanted = text;
+        wantedLang = lang;
+        if (tts == null) tts = new TextToSpeech(getApplicationContext(), ok -> runOnUiThread(() -> {
+            ready = ok == TextToSpeech.SUCCESS;
+            if (ready) speakWanted(); else noVoice();
+        }));
+        else if (ready) speakWanted();
+    }
+
+    void hush() {
+        wanted = null;
+        if (tts != null && ready) tts.stop();
+    }
+
+    private void speakWanted() {
+        if (wanted == null || tts == null) return;
+        try {
+            Voice v = pick(tts.getVoices(), wantedLang);
+            if (v == null || tts.setVoice(v) != TextToSpeech.SUCCESS) { tts.stop(); noVoice(); return; }
+            tts.setPitch(0.5f); // Grog is a large man
+            tts.setSpeechRate(0.85f);
+            tts.speak(wanted, TextToSpeech.QUEUE_FLUSH, null, "grog");
+        } catch (RuntimeException e) {
+            noVoice();
+        }
+    }
+
+    private void noVoice() {
+        if (wanted != null) Toast.makeText(this, "da".equals(wantedLang) ? R.string.no_voice_da : R.string.no_voice_en, Toast.LENGTH_LONG).show();
+    }
+
+    /** Best installed voice that works without a network, so nothing leaves the phone. */
+    static Voice pick(Set<Voice> all, String lang) {
+        Voice best = null;
+        if (all != null) for (Voice v : all) {
+            if (!lang.equals(v.getLocale().getLanguage()) || v.isNetworkConnectionRequired()
+                    || v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+            if (best == null || v.getQuality() > best.getQuality()) best = v;
+        }
+        return best;
+    }
+
+    @Override protected void onStop() {
+        hush();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        tts = null;
+        super.onDestroy();
+    }
+
     class Bridge {
+        @JavascriptInterface public void say(String text, String lang) { runOnUiThread(() -> MainActivity.this.say(text, lang)); }
+        @JavascriptInterface public void hush() { runOnUiThread(MainActivity.this::hush); }
         private SharedPreferences prefs() { return getSharedPreferences("lottabawk", MODE_PRIVATE); }
         @JavascriptInterface public String load() { return prefs().getString("state", "{}"); }
         @JavascriptInterface public void save(String s) { prefs().edit().putString("state", s).apply(); }

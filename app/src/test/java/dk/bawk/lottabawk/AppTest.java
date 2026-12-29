@@ -2,6 +2,7 @@ package dk.bawk.lottabawk;
 
 import static org.junit.Assert.*;
 import android.content.Intent;
+import android.speech.tts.Voice;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -18,6 +19,19 @@ public class AppTest {
         a.new Bridge().save("{\"x\":1}");
         MainActivity b = Robolectric.buildActivity(MainActivity.class).setup().get();
         assertEquals("{\"x\":1}", b.new Bridge().load());
+    }
+    @Test public void grogOnlyUsesOfflineVoices() {
+        java.util.Locale da = new java.util.Locale("da", "DK");
+        Voice net = new Voice("net", da, 500, 200, true, new java.util.HashSet<>()), off = new Voice("off", da, 300, 200, false, new java.util.HashSet<>());
+        assertSame(off, MainActivity.pick(new java.util.HashSet<>(java.util.Arrays.asList(net, off)), "da"));
+        assertNull(MainActivity.pick(java.util.Collections.singleton(net), "da"));
+        assertNull(MainActivity.pick(java.util.Collections.singleton(off), "en"));
+    }
+    @Test public void grogCanBeStartedAndStopped() {
+        org.robolectric.android.controller.ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
+        c.get().say("BAWK", "da");
+        c.get().hush();
+        c.pause().stop().destroy();
     }
     @Test public void shortcutOpensList() {
         MainActivity a = Robolectric.buildActivity(MainActivity.class, new Intent(MainActivity.SHOP)).setup().get();

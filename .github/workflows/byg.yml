@@ -16,7 +16,7 @@ jobs:
         with: { gradle-version: '8.11.1' }
       - uses: actions/cache@v4
         with: { path: ~/.m2/repository/org/robolectric, key: robolectric-4.14.1-sdk34 }
-      - run: node --test tests/core.test.js
+      - run: node --test tests/core.test.js tests/grog.test.js
       # Maven Central throttles now and then, so give it a few chances.
       - run: |
           for i in 1 2 3; do

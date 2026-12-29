@@ -7,6 +7,7 @@ Italienske opskrifter og en indkøbsliste, der passer i lommen. Android, dansk o
 - **Plan og indkøb:** vælg retter og portioner, så lægger appen varerne sammen og sorterer dem efter afdeling i butikken. Det, du nok har i skabet, står for sig.
 - **Filtre:** 🪑 Rygdag (højst 15 minutter på benene), 🌧️ Møgvejr, ⚡ Højst 30 min, 🥬 Uden kød.
 - **Mindre madspild:** planen foreslår retter, der bruger nogle af de samme friske varer.
+- **Grog i køkkenet:** Grog kommenterer hvert trin og kan læse op med telefonens egen offline-stemme. Han ændrer aldrig på tider, temperaturer eller mængder, og han kan sendes udenfor.
 - **Ingen vin i maden:** alle retter er skrevet uden alkohol.
 - **Privat:** appen har ingen tilladelser, heller ikke til internettet. Alt gemmes på telefonen.
 

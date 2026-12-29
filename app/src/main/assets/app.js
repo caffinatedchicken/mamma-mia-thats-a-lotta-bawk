@@ -1,7 +1,7 @@
 // Screens. Window.Bawk is the Android bridge; in a browser we fall back to localStorage.
 const B = window.Bawk;
 const load = () => { try { return JSON.parse((B ? B.load() : localStorage.getItem('lottabawk')) || '{}') || {}; } catch (e) { return {}; } };
-const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [] }, load());
+const S = Object.assign({ lang: (navigator.language || '').startsWith('da') ? 'da' : 'en', plan: {}, ticks: {}, extra: [], grog: true, voice: false }, load());
 const save = () => { const s = JSON.stringify(S); try { B ? B.save(s) : localStorage.setItem('lottabawk', s); } catch (e) {} };
 
 const T = {
@@ -11,6 +11,7 @@ const T = {
   stand: ['på benene', 'on your feet'], total: ['i alt', 'in total'], freeze: ['❄️ Kan fryses', '❄️ Freezes well'],
   portion: ['portion', 'portion'], portions: ['portioner', 'portions'], add: ['Læg i planen', 'Add to plan'], inplan: ['✓ I planen. Fjern', '✓ In the plan. Remove'],
   need: ['Du skal bruge', 'You need'], how: ['Sådan gør du', 'Method'], cook: ['👩‍🍳 Lav den nu, ét trin ad gangen', '👩‍🍳 Cook it, one step at a time'],
+  hear: ['🔊 Lad Grog læse op', '🔊 Let Grog read aloud'], hush: ['🔇 Ti stille, Grog', '🔇 Quiet, Grog'], again: ['🔁 Igen', '🔁 Again'], grogOff: ['Send Grog ud af køkkenet', 'Send Grog out of the kitchen'], grogOn: ['💪 Luk Grog ind i køkkenet', '💪 Let Grog into the kitchen'],
   taste: ['efter smag', 'to taste'], back2: ['Tilbage', 'Back'], next: ['Næste', 'Next'], done: ['Færdig. BAWK!', 'Done. BAWK!'], step: ['Trin', 'Step'],
   emptyPlan: ['Planen er tom. Vælg en ret, så regner hønen indkøbslisten ud.', 'The plan is empty. Pick a dish and the hen works out the shopping list.'],
   emptyShop: ['Ingen varer endnu. Læg en ret i planen, eller skriv en vare herunder.', 'Nothing here yet. Add a dish to the plan, or type an item below.'],
@@ -33,6 +34,7 @@ const card = (r, sub) => `<button class="dish" data-do="open" data-v="${r.id}"><
   <span class="dim small">${sub || `${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}`}</span></span></button>`;
 const stepper = id => `<div class="step"><button data-do="less" data-v="${id}" aria-label="−1">−</button><span>${pcs(count(id))}</span><button data-do="more" data-v="${id}" aria-label="+1">+</button></div>`;
 
+const grog = s => S.grog ? `<div class="grog"><i>💪</i><span><b>Grog:</b> ${s}</span></div>` : '';
 const V = {
   dishes() {
     const list = filterRecipes(filters);
@@ -41,15 +43,17 @@ const V = {
   },
   recipe() {
     const r = byId(open), n = count(open);
-    return `<p>${r.note[L()]}</p><p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
+    return `<p>${r.note[L()]}</p>${grog(GROG[r.id][L()])}<p class="dim small">${mins(r.act)} ${t('stand')} · ${mins(r.tot)} ${t('total')}${r.freeze ? ' · ' + t('freeze') : ''}</p>
       ${stepper(open)}<button class="big ${open in S.plan ? 'alt' : ''}" data-do="toggle" data-v="${open}">${t(open in S.plan ? 'inplan' : 'add')}</button>
       <h2>${t('need')}</h2><ul class="ing">${Object.entries(r.ing).map(([i, a]) => `<li><span>${ING[i][2 + L()]}</span><span>${fmt(i, a * n, S.lang) || t('taste')}</span></li>`).join('')}</ul>
-      <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>`;
+      <h2>${t('how')}</h2><button class="big" data-do="cook">${t('cook')}</button><ol>${r.steps.map(s => `<li>${s[L()]}</li>`).join('')}</ol>
+      <button class="quiet" style="padding:0" data-do="grog">${t(S.grog ? 'grogOff' : 'grogOn')}</button>`;
   },
   cook() {
     const r = byId(open), last = cookAt === r.steps.length - 1;
-    return `<div class="cook"><span class="dim">${t('step')} ${cookAt + 1} / ${r.steps.length}</span><p>${r.steps[cookAt][L()]}</p>
-      <div style="display:flex"><button class="big alt" data-do="back">${t('back2')}</button><button class="big" data-do="next">${t(last ? 'done' : 'next')}</button></div></div>`;
+    return `<div class="cook"><span class="dim">${t('step')} ${cookAt + 1} / ${r.steps.length}</span><p>${r.steps[cookAt][L()]}</p>${grog(grogisms(r)[cookAt][L()])}
+      ${S.grog ? `<div><button class="big alt" data-do="voice">${t(S.voice ? 'hush' : 'hear')}</button>${S.voice ? `<button class="big alt" data-do="again">${t('again')}</button>` : ''}</div>` : ''}
+      <div><button class="big alt" data-do="back">${t('back2')}</button><button class="big" data-do="next">${t(last ? 'done' : 'next')}</button></div></div>`;
   },
   plan() {
     const ids = Object.keys(S.plan).filter(byId);
@@ -75,6 +79,15 @@ const V = {
   },
 };
 
+// Grog speaks when the step changes, and shuts up as soon as you leave the stove.
+let said = '';
+function talk(cooking) {
+  const line = cooking && S.grog && S.voice ? grogSpeech(byId(open), cookAt, L()) : '';
+  if (line === said) return;
+  said = line;
+  if (B) line ? B.say(line, S.lang) : B.hush();
+  else if (window.speechSynthesis) { speechSynthesis.cancel(); if (line) { const u = new SpeechSynthesisUtterance(line); u.lang = S.lang; u.pitch = .5; u.rate = .85; speechSynthesis.speak(u); } }
+}
 function render(top) {
   const view = cookAt >= 0 ? 'cook' : open ? 'recipe' : tab, y = $('main').scrollTop;
   document.documentElement.lang = S.lang;
@@ -84,6 +97,7 @@ function render(top) {
   $('nav').innerHTML = [['dishes', '🍝'], ['plan', '📋'], ['shop', '🛒']].map(([k, e]) => `<button data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}><b>${e}</b>${t(k)}</button>`).join('');
   $('nav').style.display = view === 'cook' ? 'none' : '';
   $('main').scrollTop = top ? 0 : y;
+  talk(view === 'cook');
   if (B) B.keepOn(view === 'cook' || view === 'shop');
 }
 function goBack() { // true if handled inside the app; also called by Android's back button
@@ -112,6 +126,7 @@ const DO = {
   next() { if (cookAt < byId(open).steps.length - 1) cookAt++; else cookAt = -1; return 1; },
   tick(v) { const a = needs(S.plan)[v]; if (isTicked(S.ticks, v, a)) delete S.ticks[v]; else S.ticks[v] = a; },
   own(v) { S.extra[v].done = !S.extra[v].done; },
+  grog() { S.grog = !S.grog; }, voice() { S.voice = !S.voice; }, again() { said = ''; },
   share() { const s = listText(); if (B) B.share(s); else if (navigator.share) navigator.share({ text: s }).catch(() => {}); },
   wipe() { if (wipe === true) { S.plan = {}; S.ticks = {}; S.extra = []; wipe = false; return 1; } wipe = true; },
 };
